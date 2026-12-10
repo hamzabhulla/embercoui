@@ -410,7 +410,7 @@ This project shows the kind of work I deliver end to end: polished React and Typ
 | | |
 |---|---|
 | 📧 **Email** | [heyhamza.dev@gmail.com](mailto:heyhamza.dev@gmail.com) |
-| 🌐 **Portfolio** | [hamzabhulla.vercel.app](https://hamzabhulla.vercel.app) |
+| 🌐 **Portfolio** | [hamzabhulla.cv](https://hamzabhulla.cv) |
 | 🐙 **GitHub** | [github.com/hamzabhulla](https://github.com/hamzabhulla) |
 | 𝕏 **X** | [@hamzabuild](https://x.com/hamzabuild) |
 | 📸 **Instagram** | [@hamzabhulla_](https://instagram.com/hamzabhulla_) |
