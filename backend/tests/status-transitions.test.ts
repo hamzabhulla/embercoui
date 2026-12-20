@@ -6,7 +6,7 @@ import { FakeStripeService } from './fakeStripe';
 import { FakeStorageService } from './fakeStorage';
 
 /**
- * Production audit Fix 8 (M4): order + reservation status changes are
+ * Order + reservation status changes are
  * state-machine checked on the server. Legal moves walk forward (or to
  * cancelled before the point of no return); terminal states are final;
  * same-status is an allowed no-op; a PAID order can never be cancelled
@@ -38,7 +38,7 @@ async function makeReservation() {
   });
 }
 
-describe('order status transitions (Fix 8)', () => {
+describe('order status transitions', () => {
   it('walks the full legal chain end-to-end', async () => {
     const order = await makeOrder();
     for (const status of ['confirmed', 'preparing', 'ready', 'out_for_delivery', 'delivered']) {
@@ -115,7 +115,7 @@ describe('order status transitions (Fix 8)', () => {
   });
 });
 
-describe('reservation status transitions (Fix 8)', () => {
+describe('reservation status transitions', () => {
   it('walks pending → confirmed → completed, then locks', async () => {
     const r = await makeReservation();
     expect((await patchReservation(r.id, 'confirmed')).status).toBe(200);

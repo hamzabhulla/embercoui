@@ -10,7 +10,7 @@ export interface AdminMe {
   email: string | null;
   role: 'admin' | 'manager' | 'staff';
   permissions: PermissionMap;
-  /** The caller's two-factor state (Phase B) — resolved by the backend. */
+  /** The caller's two-factor state, resolved by the backend. */
   mfa: MfaState;
 }
 
@@ -27,7 +27,7 @@ const PermissionsContext = createContext<PermissionsContextType | null>(null);
 
 /**
  * How often an open admin session re-reads /admin/me in the
- * background (AF-M1). Permission changes are rare and owner-made, so
+ * background. Permission changes are rare and owner-made, so
  * a minute is plenty: it bounds how long a change can stay invisible
  * to a board left open for hours, without turning every open tab
  * into a request storm.
@@ -106,7 +106,7 @@ export function PermissionsProvider({ children }: { children: ReactNode }) {
   // semantics the shell's gate ordering is built around.
   useEffect(() => { fetchMe(false); }, [tick, fetchMe]);
 
-  // Background refetch (AF-M1): window focus + the fixed interval,
+  // Background refetch: window focus + the fixed interval,
   // interval ticks skipped while the tab is hidden.
   useEffect(() => {
     const onFocus = () => fetchMe(true);

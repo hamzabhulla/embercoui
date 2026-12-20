@@ -2,8 +2,8 @@ import type { Request } from 'express';
 import type { AuditEventInput, Repository } from '../repositories/types';
 
 /**
- * Audit foundation (Phase A; Phase C adds the mutation hooks and the
- * Security & Activity read API + UI on top of it).
+ * Audit log foundation: the mutation hooks, plus the
+ * Security & Activity read API and UI on top of it.
  *
  * `audit(deps, req, event)` appends one row to audit_events describing a
  * privileged mutation: who did it (from the VERIFIED profile — id,
@@ -26,7 +26,7 @@ export interface AuditEvent {
 }
 
 /**
- * The action taxonomy (Phase C). Every action belongs to one of two
+ * The action taxonomy. Every action belongs to one of two
  * categories, derived from its name alone — the audit_events table
  * carries no category column, and none is needed:
  *

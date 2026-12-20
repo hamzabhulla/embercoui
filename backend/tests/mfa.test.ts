@@ -6,7 +6,7 @@ import { FakeStripeService } from './fakeStripe';
 import { FakeStorageService } from './fakeStorage';
 import { FakeAuthAdminService } from './fakeAuthAdmin';
 
-// Phase B — owner-controlled two-factor requirement + aal2 gate.
+// Owner-controlled two-factor requirement + aal2 gate.
 // Route behaviour runs over the fake repository; fakeVerifyToken's
 // '-aal2' suffix yields the same user with an MFA-verified session.
 // The REAL verifier's aal extraction is pinned separately in
@@ -153,7 +153,7 @@ describe('pre-0013 world: the column does not exist and enforcement is OFF', () 
   // real repository yields when the column is absent.
   const { app } = setup({ postMigration: false });
 
-  it('owner and manager at aal1 use the panel exactly as before Phase B', async () => {
+  it('owner and manager at aal1 use the panel exactly as before MFA enforcement', async () => {
     const me = await as(request(app).get('/api/v1/admin/me'), ADMIN);
     expect(me.body.mfa).toEqual({ required: false, satisfied: true });
     expect((await as(request(app).get('/api/v1/admin/orders'), ADMIN)).status).toBe(200);

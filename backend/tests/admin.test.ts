@@ -35,7 +35,7 @@ describe('admin guards', () => {
   });
   it('allows staff to read but not destructive admin actions', async () => {
     expect((await as(request(app).get('/api/v1/admin/orders'), 'token-staff')).status).toBe(200);
-    // Phase A policy change: the three-level section model cannot
+    // Permission policy: the three-level section model cannot
     // express the old "mutate but not delete" menu gate, so staff's
     // built-in menu default is 'manage' and DELETE /admin/menu/:id is
     // governed by it (200, was admin-only 403). The owner can pull
@@ -58,7 +58,7 @@ describe('admin dashboard + orders', () => {
     expect(res.body.recentOrders).toHaveLength(1);
   });
   it('updates order status and validates the enum', async () => {
-    // Fix 8: status moves are state-machine checked — the old version of
+    // Status moves are state-machine checked, the old version of
     // this test jumped pending → preparing directly, which is now a 400.
     // It walks the legal path instead (pending → confirmed → preparing).
     const confirm = await as(request(app).patch(`/api/v1/admin/orders/${paidOrderId}/status`).send({ status: 'confirmed' }), 'token-staff');
@@ -126,7 +126,7 @@ describe('admin reservations, reviews, newsletter, coupons, finance, staff, sett
     expect(res.text).toContain('fan@example.com');
   });
   it('newsletter CSV defuses formulas behind leading whitespace or a pipe — and leaves ordinary values untouched', async () => {
-    // OWASP CSV-injection posture (final deep audit L2): spreadsheet
+    // OWASP CSV-injection posture: spreadsheet
     // apps strip leading spaces/tabs/newlines before evaluating a
     // cell, so a formula trigger hiding behind them is still a
     // formula. Seeded directly at the repository seam — the export
@@ -189,7 +189,7 @@ describe('admin reservations, reviews, newsletter, coupons, finance, staff, sett
     expect(staffList.body.staff.some((p: { id: string }) => p.id === 'user-2')).toBe(true);
   });
   it('updates settings that drive the public LiveStatus', async () => {
-    // POLICY FLIP (production audit Fix 4): settings are admin-only. This
+    // Settings are admin-only. This
     // test previously asserted staff could PATCH settings (200) — that
     // encoded the old, over-privileged policy and is now a 403.
     const staffAttempt = await as(request(app).patch('/api/v1/admin/settings').send({ kitchenOpen: false, waitMin: 35, waitMax: 45 }), 'token-staff');
@@ -203,7 +203,7 @@ describe('admin reservations, reviews, newsletter, coupons, finance, staff, sett
   });
 });
 
-describe('staff least-privilege gates (production audit fix 4)', () => {
+describe('staff least-privilege gates', () => {
   it('403s staff on settings read + write', async () => {
     expect((await as(request(app).get('/api/v1/admin/settings'), 'token-staff')).status).toBe(403);
     expect((await as(request(app).patch('/api/v1/admin/settings').send({ kitchenOpen: true }), 'token-staff')).status).toBe(403);

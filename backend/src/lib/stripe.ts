@@ -29,7 +29,7 @@ export interface RetrievedPaymentIntent {
 
 export interface StripeService {
   createPaymentIntent(input: { orderId: string; amountCents: number; currency: string; idempotencyKey: string }): Promise<CreatedPaymentIntent>;
-  /** A reservation-fee intent (Phase F): the metadata is what routes its webhook events to the fee flow. */
+  /** A reservation-fee intent: the metadata is what routes its webhook events to the fee flow. */
   createReservationFeePaymentIntent(input: { reservationId: string; amountCents: number; currency: string; idempotencyKey: string }): Promise<CreatedPaymentIntent>;
   retrievePaymentIntent(id: string): Promise<RetrievedPaymentIntent>;
   constructEvent(payload: Buffer, signature: string): StripeEventLike;
@@ -38,7 +38,7 @@ export interface StripeService {
 export function createStripeService(secretKey: string, webhookSecret: string | null): StripeService {
   // Bounded HTTP timeout (the SDK default is 80 s — far past the
   // 30 s function cap): a hung Stripe call must fail honestly inside
-  // the function's lifetime, chat booking execution included (OPS-M2).
+  // the function's lifetime, chat booking execution included.
   const stripe = new Stripe(secretKey, { timeout: 10_000 });
   return {
     async createPaymentIntent({ orderId, amountCents, currency, idempotencyKey }) {

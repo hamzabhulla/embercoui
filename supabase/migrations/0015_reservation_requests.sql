@@ -1,5 +1,4 @@
--- Ember & Co. — migration 0015: customer reservation change requests
--- (Phase G of the access system).
+-- Ember & Co. migration 0015: customer reservation change requests.
 --
 -- A signed-in customer can ask for a change to one of THEIR
 -- reservations (a different date, time or party size, and/or a short
@@ -37,8 +36,8 @@
 -- RLS is enabled with NO client policies, exactly like audit_events
 -- (0012): the table is reachable only through the backend service
 -- role, which enforces ownership (a customer only ever sees or
--- requests changes to their own bookings) and the Phase A capability
--- gates itself. Request rows carry a customer's free-text message —
+-- requests changes to their own bookings) and the permission
+-- gates. Request rows carry a customer's free-text message,
 -- there is no reason for any browser client to touch this table
 -- directly.
 --

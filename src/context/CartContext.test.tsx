@@ -2,7 +2,7 @@
 import { act, cleanup, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-// Mega-audit Area 2, M2 — the per-line quantity cap. The server
+// The per-line quantity cap. The server
 // schema (backend orders route) caps a line at 50; the cart store
 // must clamp EVERY mutation to the same cap so a cart can never
 // reach checkout in a state the server rejects: add increments,

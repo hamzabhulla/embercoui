@@ -30,7 +30,7 @@ async function fetchAllPages<T>(fetchPage: (page: PageParams) => Promise<Page<T>
 const num = (v: unknown): number => (typeof v === 'number' ? v : Number(v ?? 0));
 const str = (v: unknown): string => (typeof v === 'string' ? v : v == null ? '' : String(v));
 const strOrNull = (v: unknown): string | null => (typeof v === 'string' && v.length > 0 ? v : null);
-// Malformed-id policy (audit-2 fix 8): a non-UUID value compared
+// Malformed-id policy: a non-UUID value compared
 // against a uuid column makes Postgres answer 22P02. That is a client
 // addressing mistake — the addressed row simply does not exist — so
 // every by-id read/write below translates this one error to its
@@ -489,7 +489,7 @@ export function createSupabaseRepository(url: string, serviceRoleKey: string): R
     if (!data || data.length === 0) return null;
     const reservationId = str((data[0] as Row).id);
     const fromStates = target === 'paid' ? ['pending', 'failed'] : ['pending'];
-    // The order pair's M1 guard, applied to the 'paid' transition
+    // The order pair's guard, applied to the 'paid' transition
     // only: a CANCELLED reservation's fee is never marked paid in the
     // same statement (no read-then-write window). Capacity and
     // revenue never counted a cancelled booking either way — both
@@ -528,7 +528,7 @@ export function createSupabaseRepository(url: string, serviceRoleKey: string): R
       .order('created_at', { ascending: false })
       .order('id', { ascending: false });
     // Filters apply BEFORE the range, so `total` is the filtered count
-    // and pages tile the filtered set (audit-2 fix 3).
+    // and pages tile the filtered set.
     if (filter?.date) query = query.eq('reservation_date', filter.date);
     if (filter?.status) query = query.eq('status', filter.status);
     const { data, error, count } = await query.range(page.offset, page.offset + page.limit - 1);
@@ -541,7 +541,7 @@ export function createSupabaseRepository(url: string, serviceRoleKey: string): R
   async function adminListNewsletter(page?: PageParams, since?: string): Promise<NewsletterSubscriberDTO[] | Page<NewsletterSubscriberDTO>> {
     if (!page) return fetchAllPages((p) => adminListNewsletter(p));
     // The optional `since` filter applies BEFORE the range, so `total`
-    // is the filtered count (audit-2 fix 6) — the "new this week" stat
+    // is the filtered count, the "new this week" stat
     // reads it via a limit=1 request instead of counting a loaded page.
     let query = db
       .from('newsletter_subscribers')
@@ -665,7 +665,7 @@ export function createSupabaseRepository(url: string, serviceRoleKey: string): R
       // The admin Menu screen filters/searches this list client-side,
       // so it must be the COMPLETE set: page through in ALL_PAGE_SIZE
       // chunks (sort_order + id is a total order) instead of trusting
-      // one response, which PostgREST caps at 1000 rows (audit-2 fix 6).
+      // one response, which PostgREST caps at 1000 rows.
       const items: ReturnType<typeof menuFull>[] = [];
       for (let p = 0; p < MAX_ALL_PAGES; p++) {
         const from = p * ALL_PAGE_SIZE;
@@ -1023,7 +1023,7 @@ export function createSupabaseRepository(url: string, serviceRoleKey: string): R
       // (a succeeded event after a failed attempt is a legitimate card
       // retry). 'paid' itself is terminal — re-deliveries and later events
       // match zero rows here and change nothing. A CANCELLED order is
-      // excluded in the same statement (mega-audit M1): an intent minted
+      // excluded in the same statement: an intent minted
       // before the cancellation can still be completed at Stripe, but
       // its success must never flip the cancelled order to paid — the
       // dashboard/finance filters count paid orders as revenue and no
@@ -1073,7 +1073,7 @@ export function createSupabaseRepository(url: string, serviceRoleKey: string): R
 
     adminListOrders,
     async updateOrderStatus(orderId, expectedStatus, status) {
-      // Conditional write (audit-2 fix 8): the UPDATE carries the
+      // Conditional write: the UPDATE carries the
       // status the route read as a predicate, so a state that moved
       // on since the read matches zero rows instead of being silently
       // overwritten. A cancellation additionally requires the order
@@ -1181,7 +1181,7 @@ export function createSupabaseRepository(url: string, serviceRoleKey: string): R
       return data ? reservationDTO(data as Row) : null;
     },
     async listReservationsForUser(userId, email) {
-      // Visibility (Phase G): the account's own bookings — linked by
+      // Visibility: the account's own bookings, linked by
       // user_id — PLUS guest bookings whose email matches the
       // account's email. Two bounded reads (the account page is a
       // recent-history view, like listOrdersForUser's cap), merged
@@ -1519,7 +1519,7 @@ export function createSupabaseRepository(url: string, serviceRoleKey: string): R
         throw new Error(`audit insert failed: ${error.message}`);
       }
     },
-    // Security & Activity reads (Phase C). Filters apply BEFORE the
+    // Security & Activity reads. Filters apply BEFORE the
     // range, so `total` is the filtered count and pages tile the
     // filtered set; created_at desc + id desc is a total order. The
     // 'auth' category is the `auth.` action prefix (lib/audit.ts) —
@@ -1585,7 +1585,7 @@ export function createSupabaseRepository(url: string, serviceRoleKey: string): R
         // turns the flag into "logging activates once the database
         // update is applied").
         if (isMissingAccessControlError(error, 'audit_events')) return { items: [], total: 0, degraded: true };
-        // A non-UUID actorId filter simply matches no one (fix 8's
+        // A non-UUID actorId filter simply matches no one (the
         // malformed-id policy), it is not a server failure.
         if (isInvalidUuidError(error)) return { items: [], total: 0, degraded: false };
         throw new Error(`audit events query failed: ${error.message}`);
@@ -1628,7 +1628,7 @@ export function createSupabaseRepository(url: string, serviceRoleKey: string): R
       // retries the same write WITHOUT the columns that do not exist
       // yet — those fields simply activate once their migration runs.
       //
-      // The retry is COLUMN-AWARE (mega-audit Area 4 M2): the shared
+      // The retry is COLUMN-AWARE: the shared
       // matchers answer on the bare 42703/PGRST204 code, which cannot
       // tell WHICH family is missing — in a partially-migrated DB
       // (0010 run, 0014 not) stripping on the bare code dropped the
@@ -1663,7 +1663,7 @@ export function createSupabaseRepository(url: string, serviceRoleKey: string): R
       // strip — either it is not a missing-column error at all, or
       // every family it names is already absent from the row.
       const withoutMissingColumns = (row: Row, error: { code?: string; message?: string }): Row | null => {
-        // Code veto (audit D1): only missing-column errors may trigger
+        // Code veto: only missing-column errors may trigger
         // degradation. If the error carries a code that is neither
         // 42703 nor PGRST204 it is a genuine error, however its message
         // reads — a named column in another error's message (e.g. an

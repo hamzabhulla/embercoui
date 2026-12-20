@@ -7,11 +7,10 @@ import type { PublicSettingsDTO, ReservationDTO } from '../src/repositories/type
 import { FakeRepository, dateFromToday, fakeVerifyToken, testEnv } from './fakeRepository';
 import { FakeStripeService } from './fakeStripe';
 
-// ── Mega Audit #2, BE-M1 — slot capacity is enforced server-side ────
-// Before this step the capacity existed only as a day-board DISPLAY:
-// createReservationWithFee inserted unconditionally and the audit's
-// probe held 60 guests against a 40 cap with three 201s. These suites
-// rerun that probe as a test and pin the whole rule: the board's
+// Slot capacity is enforced server-side. The capacity used to
+// exist only as a day-board display: createReservationWithFee
+// inserted unconditionally, so a slot could hold 60 guests
+// against a 40 cap. These suites pin the whole rule: the board's
 // counting predicate, the exact-capacity boundary, both guest paths
 // (form + Ember AI), the fee-at-creation nuance, and the admin path's
 // deliberate exemption (staff warn, never block).
@@ -97,7 +96,7 @@ describe('the counting predicate — the day board rule, mirrored', () => {
 });
 
 // ---------------------------------------------------------------------
-describe('public form — capacity enforced (the audit probe, as a test)', () => {
+describe('public form — capacity enforced', () => {
   it('20 + 20 succeed against cap 40; the third 20 is refused 409 and creates NO row', async () => {
     const { repo, app } = buildApp();
     expect((await book(app, { guests: 20, name: 'Party One' })).status).toBe(201);

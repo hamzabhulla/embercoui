@@ -2,7 +2,7 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-// Phase G — the admin change-request inbox, rendered. The admin API
+// The admin change-request inbox, rendered. The admin API
 // is stubbed at its module seam, so what is pinned here is the
 // inbox's own behaviour: the pending badge, booked-vs-requested
 // side-by-side, the Apply form pre-filled with the proposal (and the

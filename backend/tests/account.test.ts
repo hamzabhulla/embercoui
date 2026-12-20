@@ -64,7 +64,7 @@ describe('account orders + favorites', () => {
   });
 });
 
-describe('account hardening (audit minors)', () => {
+describe('account hardening', () => {
   it('ignores mass-assignment attempts on PATCH /profile', async () => {
     const res = await asUser(request(app).patch('/api/v1/account/profile')).send({
       fullName: 'Still Me', role: 'admin', email: 'evil@example.com', id: 'admin-1',

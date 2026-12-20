@@ -3,7 +3,7 @@ import {
   CURRENCY_CODES, currencyExponent, formatMoney, fromMinorUnits, isValidCurrencyCode, toMinorUnits,
 } from './currency';
 
-// Audit-2 fix 10 — the frontend money mirror. These exponents MUST
+// The frontend money mirror. These exponents MUST
 // match the backend's (backend/src/lib/currency.ts): a drift here is
 // exactly how a customer gets shown one amount and charged another.
 // PKR is the trap case: Intl/CLDR reports 0 fraction digits for it,

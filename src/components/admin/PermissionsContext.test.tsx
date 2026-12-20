@@ -2,7 +2,7 @@
 import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-// AF-M1 — the admin shell's /me copy must stay truthful in-session.
+// The admin shell's /me copy must stay truthful in-session.
 // The provider mounts once for the whole /admin subtree and SPA
 // navigation never remounts it, so without a background refetch an
 // owner's permission change never reached an already-open session:
@@ -114,7 +114,7 @@ describe('initial load (unchanged semantics)', () => {
   });
 });
 
-describe('background refetch on window focus (AF-M1)', () => {
+describe('background refetch on window focus', () => {
   it('(a) a revocation applies in-session: orders view -> none on focus, no remount, no loading flip', async () => {
     renderProvider();
     await waitFor(() => expect(text('orders-can')).toBe('view'));
@@ -191,7 +191,7 @@ describe('background refetch on window focus (AF-M1)', () => {
   });
 });
 
-describe('background refetch on the interval (AF-M1)', () => {
+describe('background refetch on the interval', () => {
   it('the interval is literally 60 seconds', () => {
     expect(PERMISSIONS_REFETCH_INTERVAL_MS).toBe(60 * 1000);
   });

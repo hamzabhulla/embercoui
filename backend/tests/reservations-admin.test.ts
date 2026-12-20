@@ -9,7 +9,7 @@ const ADMIN_TOKEN = ['Bearer', 'token-admin'].join(' ');
 const postReservation = (body: Record<string, unknown>) =>
   request(app).post('/api/v1/admin/reservations').set('Authorization', ADMIN_TOKEN).send(body);
 // A relative future date: a fixed calendar date here would rot into
-// the past and fail every happy-path test below (audit-2 B-M4).
+// the past and fail every happy-path test below.
 const walkIn = { name: 'Walk-in Guest', phone: '+1 555 111 2222', date: dateFromToday(30), time: '19:00', guests: 4 };
 
 describe('Admin-created (walk-in / phone) reservations', () => {

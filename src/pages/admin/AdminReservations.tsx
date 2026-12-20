@@ -12,7 +12,7 @@ import {
 interface Reservation {
   id: string; name: string; email: string | null; phone: string; date: string; time: string;
   guests: number; status: string; source: 'website' | 'admin'; notes: string | null; createdAt: string;
-  /** Booking fee (Phase F): null amount = no fee; otherwise the payment state drives the chip + capacity. */
+  /** Booking fee: null amount = no fee; otherwise the payment state drives the chip + capacity. */
   feeAmount: number | null; feeCurrency: string | null; feePaymentStatus: string;
 }
 
@@ -27,7 +27,7 @@ const ACTIVE = ['pending', 'confirmed'];
 const PAGE_SIZE = 100;
 
 const DAY_PAGE_SIZE = 100;
-// The day board is only honest on a date's COMPLETE set (audit-2 BK-2):
+// The day board is only honest on a date's COMPLETE set:
 // page through the date-filtered list until the server total is covered.
 // A day beyond this cap surfaces an error instead of a silently
 // truncated board showing free seats that are not free.
@@ -62,7 +62,7 @@ export default function AdminReservations() {
   const [loadingMore, setLoadingMore] = useState(false);
   // null = capacity UNKNOWN (settings not loaded yet, or the fetch
   // failed). The board must never render bars/remaining counts against
-  // an invented number (audit-2 D-L5) — only a real fetched value.
+  // an invented number, only a real fetched value.
   const [capacity, setCapacity] = useState<number | null>(null);
   const [pendingTotal, setPendingTotal] = useState<number | null>(null);
   const [confirmedTotal, setConfirmedTotal] = useState<number | null>(null);
@@ -140,7 +140,7 @@ export default function AdminReservations() {
       // reservationSlotCapacity): /admin/settings is admin-only, and staff
       // still need the real capacity for an accurate day board.
       adminGet<{ settings: Settings }>('/api/v1/settings/public').catch(() => null),
-      // Stat chips read exact filtered totals (audit-2 BK-2): a limit=1
+      // Stat chips read exact filtered totals: a limit=1
       // request is enough — the number comes from the server's total,
       // never from how many rows happen to be loaded below.
       adminGet<{ total: number }>('/api/v1/admin/reservations?status=pending&limit=1&offset=0').catch(() => null),
@@ -227,7 +227,7 @@ export default function AdminReservations() {
   // ── Day board: active bookings for the chosen date, grouped by slot.
   // Computed from the date's complete fetched set — never from the
   // paged list below, whose first-100 window may not contain this date
-  // at all (audit-2 BK-2).
+  // at all.
   const boardRows = daySets[boardDate];
   const boardError = dayErrors[boardDate];
   const boardSlots = (() => {
@@ -348,7 +348,7 @@ export default function AdminReservations() {
                     // Capacity unknown (settings fetch failed): show the
                     // complete booked counts, but NO bar and NO remaining
                     // number — those would be computed against an
-                    // invented capacity (audit-2 D-L5).
+                    // invented capacity.
                     return (
                       <div key={time} className="flex items-center gap-4 flex-wrap">
                         <span className="font-bodytext text-[14px] font-semibold text-[#16241A] w-[52px] [font-variant-numeric:tabular-nums]">{time}</span>
@@ -378,8 +378,8 @@ export default function AdminReservations() {
             </>
           )}
           {/* The Settings hint is admin-only truth: staff cannot open
-              Settings (fix 4), so telling them to change it there sent
-              them to a page they can never reach (audit fix 15). */}
+              Settings, so telling them to change it there sent
+              them to a page they can never reach. */}
           {capacity !== null ? (
             <p className="font-bodytext text-[11.5px] text-[#98A096] mt-3">Capacity {capacity} guests per time slot{can('settings', 'view') ? ' — you can change it in Settings' : ''}. Cancelled / completed bookings do not take up capacity, and neither does a booking whose fee is still unpaid.</p>
           ) : (
@@ -388,7 +388,7 @@ export default function AdminReservations() {
         </div>
       </Card>
 
-      {/* Phase G: customer change requests. Applying one edits the
+      {/* Customer change requests. Applying one edits the
           booking, so the board + list reload alongside the inbox. */}
       <ReservationRequestsInbox canManage={canManage} onApplied={reloadAll} />
 

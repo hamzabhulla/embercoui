@@ -3,7 +3,7 @@ import { API_URL, apiRequest, fetchWithTimeout } from './api';
 export type AdminSessionEvent = 'login' | 'mfa_verified' | 'logout';
 
 /**
- * Login Activity reporting (Phase C) — best-effort by design, and
+ * Login Activity reporting, best-effort by design, and
  * fire-and-forget at every call site. The backend writes the row
  * from the VERIFIED session token (the client supplies nothing but
  * which moment happened — never an actor, timestamp or IP), and a

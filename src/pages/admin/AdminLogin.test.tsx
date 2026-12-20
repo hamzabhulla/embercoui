@@ -3,7 +3,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-// Phase B — the dedicated admin sign-in page, rendered. AuthContext,
+// The dedicated admin sign-in page, rendered. AuthContext,
 // the /me call, the sign-in service and the Supabase MFA API are all
 // stubbed at their module seams, so what is pinned here is the page's
 // own state machine: form → (customer) no-access state → MFA
@@ -205,8 +205,7 @@ describe('AdminLogin — Google sign-in (accounts created with Google hold no pa
   it('offers Continue with Google beside the form — no sign-up, no explainer note', () => {
     renderPage();
     expect(screen.getByRole('button', { name: /Continue with Google/ })).toBeTruthy();
-    // Owner decision 2026-10-23: the "This page is sign-in only…"
-    // explainer note was removed from the page — keep it gone.
+    // No explainer note on this page.
     expect(screen.queryByText(/This page is sign-in only/)).toBeNull();
     expect(screen.queryByText(/create account/i)).toBeNull();
   });

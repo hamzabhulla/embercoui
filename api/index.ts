@@ -35,7 +35,7 @@ if (env.supabaseConfigured && env.supabaseUrl && env.supabaseServiceRoleKey) {
   repo = createSupabaseRepository(env.supabaseUrl, env.supabaseServiceRoleKey);
   verifyToken = createSupabaseTokenVerifier(env.supabaseUrl, env.supabaseServiceRoleKey);
   authAdmin = createSupabaseAuthAdminService(env.supabaseUrl, env.supabaseServiceRoleKey);
-  // Shared rate-limit counters (OPS-M1, migration 0018) — each
+  // Shared rate-limit counters (migration 0018), each
   // function instance builds its own client, but they all count
   // against the same Supabase table. Live-safe before 0018 runs:
   // the store falls back to per-instance in-memory counters on any

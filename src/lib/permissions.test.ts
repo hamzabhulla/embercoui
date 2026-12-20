@@ -4,7 +4,7 @@ import {
   type PermissionMap,
 } from './permissions';
 
-// Phase A — the permission editors' merge helper. The backend resolves
+// The permission editors' merge helper. The backend resolves
 // the effective map authoritatively (person override > role default >
 // built-in); these pins keep the editor's displayed values on the same
 // precedence, so what the owner sees is what the person gets.

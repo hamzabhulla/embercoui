@@ -11,7 +11,7 @@ export default function AdminNewsletter() {
   const [total, setTotal] = useState(0);
   // "New this week" is a SERVER count over all subscribers (the `since`
   // filter's total), never a count of the loaded page — the page-local
-  // version silently undercounted past 100 subscribers (audit-2 fix 6).
+  // version silently undercounted past 100 subscribers.
   // null = the count could not be loaded; the card then shows '—'
   // instead of a number it cannot stand behind.
   const [newThisWeek, setNewThisWeek] = useState<number | null>(null);

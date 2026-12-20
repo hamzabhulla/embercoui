@@ -1,5 +1,5 @@
 /**
- * Canonical dietary-tag normalisation (mega-audit Area 2, M1).
+ * Canonical dietary-tag normalisation.
  *
  * Menu-item tags are free text typed by the owner in Admin → Menu
  * (the backend stores them verbatim and nothing normalises them),

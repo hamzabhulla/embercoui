@@ -28,7 +28,7 @@ const chipLabel = (s: string) => (s === 'all' ? 'All' : s.replace(/_/g, ' ').rep
 export default function AdminOrders() {
   const { can } = usePermissions();
   const { locked } = useLock();
-  // Screen lock (Phase D): the locked view renders this same board —
+  // Screen lock: the locked view renders this same board,
   // same fetch, same refresh behaviour — but with every write
   // control removed and customer PII masked (the Pii component
   // below): the name reduced to first name + surname initial, email

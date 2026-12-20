@@ -5,7 +5,7 @@ import { createApp } from '../src/app';
 import { createStripeService } from '../src/lib/stripe';
 import { FakeRepository, fakeVerifyToken, testEnv } from './fakeRepository';
 
-// Audit-2 Fix 10 (H-5) — the webhook's signature verification runs the
+// The webhook's signature verification runs the
 // REAL Stripe SDK path (createStripeService → stripe.webhooks.
 // constructEvent), not FakeStripeService's 'valid-sig' shortcut.
 // Payloads are signed exactly as Stripe signs them —
@@ -58,7 +58,7 @@ describe('real Stripe webhook verification', () => {
     expect((await repo.getOrder(orderId))?.paymentStatus).toBe('paid');
   });
 
-  it('a correctly signed succeeded for a CANCELLED order never pays it — and records the owner marker (M1)', async () => {
+  it('a correctly signed succeeded for a CANCELLED order never pays it — and records the owner marker', async () => {
     const orderId = await seedOrderWithIntent('pi_real_cancelled');
     await repo.updateOrderStatus(orderId, 'pending', 'cancelled');
     const payload = eventPayload('payment_intent.succeeded', { id: 'pi_real_cancelled', object: 'payment_intent', status: 'succeeded' });

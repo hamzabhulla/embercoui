@@ -4,7 +4,7 @@ import { Avatar, Card, CardHead, EmptyNote, ErrorNote, LoadingNote, PageTitle, S
 
 interface DashData {
   currency: string;
-  // Section-assembled on the backend (Phase A): a block is present
+  // Section-assembled on the backend: a block is present
   // only when the caller may view its section — revenue rides on
   // finance, order figures on orders, the customer count on customers,
   // pending reservations on reservations. Absent blocks render nothing.
@@ -37,7 +37,7 @@ export default function AdminDashboard() {
             {data.stats.pendingReservations !== undefined && <StatCard label="Pending reservations" value={data.stats.pendingReservations} foot="Bookings to confirm" />}
             {/* 'pending' is skipped here: it already has the dedicated
                 "Pending orders" card above, and showing the same number
-                twice made the grid look padded (audit fix 15). */}
+                twice made the grid look padded. */}
             {Object.entries(data.stats.ordersByStatus ?? {})
               .filter(([status]) => status !== 'pending')
               .map(([status, count]) => (

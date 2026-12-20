@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { sanitizeReturnPath } from './auth';
 
-// Audit-2 fix 10 — the post-auth return-path sanitiser, the single
+// The post-auth return-path sanitiser, the single
 // definition shared by the router and Google OAuth. Only plain
 // same-origin app paths survive; everything else lands on '/'.
 
@@ -38,7 +38,7 @@ describe('sanitizeReturnPath', () => {
     expect(sanitizeReturnPath('/login-help')).toBe('/login-help');
   });
 
-  // Current behaviour, pinned deliberately (audit-2 Low, same-origin
+  // Current behaviour, pinned deliberately (same-origin
   // so not a security hole): the blocklist is an exact string match,
   // so a trailing slash or different casing slips past it. If the
   // sanitiser is ever hardened to normalise first, these two

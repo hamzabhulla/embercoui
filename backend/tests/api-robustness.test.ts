@@ -5,7 +5,7 @@ import type { OrderDTO } from '../src/repositories/types';
 import { FakeRepository, fakeVerifyToken, testEnv } from './fakeRepository';
 import { FakeStripeService } from './fakeStripe';
 
-// Audit-2 fix 8 — API robustness pack, route level (fake repository).
+// API robustness pack, route level (fake repository).
 // Each describe builds a fresh repo + app so limiter stores and
 // monkeypatched repository methods never leak between groups.
 
@@ -39,7 +39,7 @@ async function seedPendingOrder(repo: FakeRepository): Promise<OrderDTO> {
   });
 }
 
-describe('conditional status transitions — stale writer gets an honest 409 (B-M1)', () => {
+describe('conditional status transitions — stale writer gets an honest 409', () => {
   it('order: a transition landing between read and write wins; the stale writer gets 409 + current state', async () => {
     const repo = new FakeRepository();
     const app = buildApp(repo);
@@ -142,7 +142,7 @@ describe('conditional status transitions — stale writer gets an honest 409 (B-
   });
 });
 
-describe('malformed ids answer 404, never 500 (B-M2)', () => {
+describe('malformed ids answer 404, never 500', () => {
   it('covers the surveyed id routes with both malformed and valid-but-absent ids', async () => {
     const repo = new FakeRepository();
     const app = buildApp(repo);
@@ -163,7 +163,7 @@ describe('malformed ids answer 404, never 500 (B-M2)', () => {
   });
 });
 
-describe('idempotency replay — order of checks + principal scoping (D-L1/D-L2)', () => {
+describe('idempotency replay — order of checks + principal scoping', () => {
   it('a replay returns the stored order even after the kitchen closes; a new order is still refused', async () => {
     const repo = new FakeRepository();
     const app = buildApp(repo);
@@ -243,7 +243,7 @@ describe('idempotency replay — order of checks + principal scoping (D-L1/D-L2)
   });
 });
 
-describe('coupon-validate throttle (C-L1)', () => {
+describe('coupon-validate throttle', () => {
   it('answers 429 once the per-IP budget is spent', async () => {
     const repo = new FakeRepository();
     const app = buildApp(repo, { couponRateLimitMax: 3 });
@@ -258,7 +258,7 @@ describe('coupon-validate throttle (C-L1)', () => {
   });
 });
 
-describe('webhook with duplicate payment_intent rows (D-L7)', () => {
+describe('webhook with duplicate payment_intent rows', () => {
   it('paid and failed events resolve the first matching order without wedging', async () => {
     const repo = new FakeRepository();
     const stripe = new FakeStripeService();
@@ -299,7 +299,7 @@ describe('webhook with duplicate payment_intent rows (D-L7)', () => {
   });
 });
 
-describe('settings clear-field rule + copy isolation (fix 8)', () => {
+describe('settings clear-field rule + copy isolation', () => {
   it("blank phone/email/address/whatsapp clear to null; non-empty values are validated", async () => {
     const repo = new FakeRepository();
     const app = buildApp(repo);
@@ -349,7 +349,7 @@ describe('settings clear-field rule + copy isolation (fix 8)', () => {
   });
 });
 
-describe('favorites read is one batched lookup (fix 8)', () => {
+describe('favorites read is one batched lookup', () => {
   it('preserves favorites order, skips missing/unavailable, and never resolves ids one by one', async () => {
     const repo = new FakeRepository();
     const app = buildApp(repo);
@@ -371,10 +371,10 @@ describe('favorites read is one batched lookup (fix 8)', () => {
   });
 });
 
-// ─── Fix 10 (audit-2, H-5): two route behaviours the fix-8 auditor
-// noted as implemented-but-unpinned. Same fake suite, same idioms.
+// Two route behaviours that were implemented but unpinned.
+// Same fake suite, same idioms.
 
-describe('idempotency replay — guest email casing (fix 10 pin)', () => {
+describe('idempotency replay — guest email casing', () => {
   it('a guest replay with a DIFFERENTLY-CASED email still returns the full order', async () => {
     const repo = new FakeRepository();
     const app = buildApp(repo);
@@ -403,7 +403,7 @@ describe('idempotency replay — guest email casing (fix 10 pin)', () => {
   });
 });
 
-describe('favorites read — duplicate ids (fix 10 pin)', () => {
+describe('favorites read — duplicate ids', () => {
   it('GET /favorites preserves duplicate ids, in order', async () => {
     const repo = new FakeRepository();
     const app = buildApp(repo);

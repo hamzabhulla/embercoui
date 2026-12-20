@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-// Audit-2 Fix 10 (H-5) — the repository WRITE paths, pinned against the
+// The repository WRITE paths, pinned against the
 // REAL Supabase repository over the shared PostgREST miniature
 // (./stubSupabase). The fake-repository suite proves route behaviour;
 // it cannot prove query construction — which columns an insert sends,
@@ -244,7 +244,7 @@ describe('settings writes — site_locations merge + degradation', () => {
   });
 });
 
-describe('settings writes — column-aware degradation (Step 6, mega-audit Area 4 M2)', () => {
+describe('settings writes — column-aware degradation', () => {
   // A partially-migrated DB (0010 run, 0014 not — or the reverse) must
   // lose ONLY the family whose migration is missing: the old retry
   // stripped BOTH optional families on any bare 42703/PGRST204, so a
@@ -339,7 +339,7 @@ describe('settings writes — column-aware degradation (Step 6, mega-audit Area 
     expect(rows('restaurant_settings')[0].restaurant_name).toBe('Ember & Co.'); // untouched
   });
 
-  it('(vi) a PERSISTENT 23514 naming reservation_fee_amount throws — no strip, no retry (audit D1)', async () => {
+  it('(vi) a PERSISTENT 23514 naming reservation_fee_amount throws — no strip, no retry', async () => {
     // Postgres auto-names a CHECK on the fee column
     // "…_reservation_fee_amount_check", so a genuine fee check
     // violation's message names the optional column exactly like a
@@ -359,7 +359,7 @@ describe('settings writes — column-aware degradation (Step 6, mega-audit Area 
     expect('reservation_fee_amount' in stored).toBe(false);
   });
 
-  it('(vii) a CONDITIONAL 23514 naming reservation_fee_amount throws — must NOT succeed by stripping (audit D1)', async () => {
+  it('(vii) a CONDITIONAL 23514 naming reservation_fee_amount throws — must NOT succeed by stripping', async () => {
     // The harmful shape: the error fires only while the fee column
     // is in the payload, so a strip-and-retry would "succeed" and
     // the admin's fee setting would evaporate behind a normal
@@ -378,7 +378,7 @@ describe('settings writes — column-aware degradation (Step 6, mega-audit Area 
     expect('reservation_fee_amount' in stored).toBe(false);
   });
 
-  it('(viii) a CONDITIONAL 23514 naming site_locations throws — the veto guards both families (audit D1)', async () => {
+  it('(viii) a CONDITIONAL 23514 naming site_locations throws — the veto guards both families', async () => {
     stub.failWrites('restaurant_settings', (_op, cols) =>
       cols.includes('site_locations')
         ? { code: '23514', message: 'new row for relation "restaurant_settings" violates check constraint "restaurant_settings_site_locations_check"' }
@@ -477,7 +477,7 @@ describe('reviews moderation writes', () => {
       { id: 'rev-a', name: 'Nia', rating: 4, comment: 'Superb', country: null, is_approved: false, created_at: ts(1) },
       { id: 'rev-b', name: 'Omar', rating: 5, comment: 'Great', country: 'Canada', is_approved: true, created_at: ts(2) },
     ]);
-    // The moderation handlers' pre-write snapshot read (Step 2): the
+    // The moderation handlers' pre-write snapshot read: the
     // DTO plus isApproved, for exactly the requested row.
     await expect(repo.getReview('rev-a')).resolves.toEqual({
       id: 'rev-a', name: 'Nia', rating: 4, comment: 'Superb', country: null, createdAt: ts(1), isApproved: false,
@@ -730,7 +730,7 @@ describe('order create — items, replay, race, degradation', () => {
   });
 });
 
-describe('order payment transitions — the cancelled guard (mega-audit M1)', () => {
+describe('order payment transitions — the cancelled guard', () => {
   function orderRow(patch: Row = {}): Row {
     return {
       id: 'ord-m1', user_id: null, customer_name: 'Guest', customer_email: 'guest@example.com',

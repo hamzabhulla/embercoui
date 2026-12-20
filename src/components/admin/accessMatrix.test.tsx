@@ -3,7 +3,7 @@ import { cleanup, render, screen, within } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-// Phase E — the frontend half of the access matrix (light by design).
+// The frontend half of the access matrix (light by design).
 // The BACKEND matrix (backend/tests/access-matrix.test.ts) is the
 // authoritative sweep; what is pinned here is only what the browser
 // decides: which sidebar sections a role sees, what SectionGate does

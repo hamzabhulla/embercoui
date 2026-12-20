@@ -260,7 +260,7 @@ do $$ begin
 exception when duplicate_object then null;
 end $$;
 
--- ─── Privilege-escalation guard (audit fix) ──────────────────────────────────
+-- ─── Privilege-escalation guard ──────────────────────────────────
 -- RLS restricts rows, not columns: without this guard any signed-up customer
 -- could PATCH their own profile and set role='admin'. Column privilege revoke
 -- plus a trigger (defense in depth). NOTE: the revoke applies to ALL
@@ -596,12 +596,12 @@ end $$;
 notify pgrst, 'reload schema';
 
 -- ===========================================================================
--- 0012 — Access control foundation (Phase A): manager role, owner-controlled
+-- 0012: access control foundation, manager role, owner-controlled
 -- permissions, audit events log.
 -- (appended 2026-10-22 — identical to supabase/migrations/0012_access_control.sql)
 -- ===========================================================================
 
--- Ember & Co. — migration 0012: access control foundation (Phase A).
+-- Ember & Co. migration 0012: access control foundation.
 --
 -- Three roles for the admin panel: Owner (profiles.role = 'admin', the
 -- original super admin), the NEW 'manager' role, and 'staff'. On top of
@@ -619,8 +619,8 @@ notify pgrst, 'reload schema';
 --   - role_permissions: one row per assignable role holding the owner's
 --     edited defaults (seeded here with the built-in defaults).
 --   - profiles.permissions: per-person overrides (jsonb, nullable).
---   - audit_events: the append-only activity log foundation (Phase C
---     builds the Security & Activity UI on it). Rows are written ONLY by
+--   - audit_events: the append-only activity log behind the
+--     Security & Activity UI. Rows are written ONLY by
 --     the backend service role; RLS is enabled with NO client policies,
 --     so anon/authenticated clients can neither read nor write it.
 --
@@ -695,8 +695,7 @@ alter table public.role_permissions enable row level security;
 alter table public.profiles add column if not exists permissions jsonb;
 
 -- ---------------------------------------------------------------------------
--- 4. audit_events — append-only activity log (foundation; Phase C adds
---    the hooks on every mutation and the admin UI).
+-- 4. audit_events: append-only activity log.
 -- ---------------------------------------------------------------------------
 create table if not exists public.audit_events (
   id uuid primary key default gen_random_uuid(),
@@ -733,12 +732,12 @@ on conflict (role) do nothing;
 notify pgrst, 'reload schema';
 
 -- ===========================================================================
--- 0013 — Owner-controlled two-factor requirement (Phase B): profiles.mfa_required.
+-- 0013: owner-controlled two-factor requirement, profiles.mfa_required.
 -- (appended 2026-10-22 — identical to supabase/migrations/0013_mfa_required.sql)
 -- ===========================================================================
 
--- Ember & Co. — migration 0013: owner-controlled two-factor
--- requirement (Phase B of the access system).
+-- Ember & Co. migration 0013: owner-controlled two-factor
+-- requirement.
 --
 -- profiles.mfa_required: boolean, NULLABLE by design. The column is a
 -- tri-state (backend/src/lib/mfa.ts resolves it on every admin
@@ -771,12 +770,12 @@ alter table public.profiles add column if not exists mfa_required boolean;
 notify pgrst, 'reload schema';
 
 -- ===========================================================================
--- 0014 — Reservation fee control (Phase F): settings toggle/amount + per-booking fee state on reservations.
+-- 0014: reservation fee control, settings toggle/amount + per-booking fee state on reservations.
 -- (appended 2026-10-22 — identical to supabase/migrations/0014_reservation_fee.sql)
 -- ===========================================================================
 
--- Ember & Co. — migration 0014: owner-set reservation fee, charged
--- online at booking (Phase F of the access system).
+-- Ember & Co. migration 0014: owner-set reservation fee, charged
+-- online at booking.
 --
 -- restaurant_settings gains the owner's controls:
 --   reservation_fee_enabled boolean NOT NULL DEFAULT false
@@ -854,12 +853,11 @@ create index if not exists reservations_fee_payment_intent_id_idx
 notify pgrst, 'reload schema';
 
 -- ===========================================================================
--- 0015 — Customer reservation change requests (Phase G): reservation_requests table + one-pending guard.
+-- 0015: customer reservation change requests, reservation_requests table + one-pending guard.
 -- (appended 2026-10-22 — identical to supabase/migrations/0015_reservation_requests.sql)
 -- ===========================================================================
 
--- Ember & Co. — migration 0015: customer reservation change requests
--- (Phase G of the access system).
+-- Ember & Co. migration 0015: customer reservation change requests.
 --
 -- A signed-in customer can ask for a change to one of THEIR
 -- reservations (a different date, time or party size, and/or a short
@@ -897,8 +895,8 @@ notify pgrst, 'reload schema';
 -- RLS is enabled with NO client policies, exactly like audit_events
 -- (0012): the table is reachable only through the backend service
 -- role, which enforces ownership (a customer only ever sees or
--- requests changes to their own bookings) and the Phase A capability
--- gates itself. Request rows carry a customer's free-text message —
+-- requests changes to their own bookings) and the permission
+-- gates. Request rows carry a customer's free-text message,
 -- there is no reason for any browser client to touch this table
 -- directly.
 --
@@ -948,12 +946,11 @@ alter table public.reservation_requests enable row level security;
 notify pgrst, 'reload schema';
 
 -- ===========================================================================
--- 0016 — Profile authority-column guard (final mega-audit blocker B1): profiles.permissions / profiles.mfa_required column revoke + guard trigger.
+-- 0016: profile authority-column guard, profiles.permissions / profiles.mfa_required column revoke + guard trigger.
 -- (appended 2026-10-23 — identical to supabase/migrations/0016_profile_authority_guard.sql)
 -- ===========================================================================
 
--- Ember & Co. — migration 0016: profile authority-column guard
--- (final mega-audit blocker B1).
+-- Ember & Co. migration 0016: profile authority-column guard.
 --
 -- profiles.permissions (0012) and profiles.mfa_required (0013) are
 -- AUTHORITY columns: the backend trusts them on every admin request
@@ -1032,16 +1029,15 @@ create trigger profiles_guard_authority before update on public.profiles
 notify pgrst, 'reload schema';
 
 -- ===========================================================================
--- 0017 — DB hardening (Mega Audit #2 DB-M1 + DB-M2 + DB-M3): profile authority guards lose the admin branch + binding column privileges, audit_events append-only triggers, missing hot-path indexes.
+-- 0017: database hardening, profile authority guards lose the admin branch + binding column privileges, audit_events append-only triggers, missing hot-path indexes.
 -- (appended 2026-10-23 — identical to supabase/migrations/0017_db_hardening.sql)
 -- ===========================================================================
 
--- Ember & Co. — migration 0017: database hardening (Mega Audit #2,
--- Mediums DB-M1 + DB-M2 + DB-M3).
+-- Ember & Co. migration 0017: database hardening.
 --
 -- Three independent hardenings, one file:
 --
--- 1. DB-M1 — the profile authority guards (0001's guard_profile_role,
+-- 1. The profile authority guards (0001's guard_profile_role,
 --    0016's guard_profile_authority) had an "admin branch": a caller
 --    whose profile row said role='admin' could change ANY profile's
 --    role / permissions / mfa_required directly through PostgREST.
@@ -1088,7 +1084,7 @@ notify pgrst, 'reload schema';
 --    privileges are not touched, and the service role is not
 --    revoked — backend reads/writes are unaffected.
 --
--- 2. DB-M2 — audit_events was append-only by code discipline only:
+-- 2. audit_events was append-only by code discipline only:
 --    the backend INSERTs and SELECTs it (grep-verified: the single
 --    insert and the list query in supabaseRepository.ts; no UPDATE,
 --    DELETE, upsert or truncate exists anywhere in backend,
@@ -1103,7 +1099,7 @@ notify pgrst, 'reload schema';
 --    mutation channel this migration deliberately does not claim
 --    to close. INSERTs are untouched — the log keeps working.
 --
--- 3. DB-M3 — hot-path indexes the audit found missing. Inventory
+-- 3. Missing hot-path indexes. Inventory
 --    first (0001 + 0007 + 0012 + 0014): reservations had only
 --    (reservation_date, status) and (fee_payment_intent_id);
 --    reviews and profiles had NO secondary indexes at all;
@@ -1116,7 +1112,8 @@ notify pgrst, 'reload schema';
 --    created_at direction follows the repository's actual ordering:
 --    every affected list orders created_at DESC (reviews admin list
 --    and public approved list, the customers list filtered by role,
---    the audit list), so the composites carry created_at desc. The
+--    Security & Activity list), so the composites carry
+--    created_at desc. The
 --    two reservations single-column indexes serve the account
 --    page's "your reservations" lookups (by user_id, and by guest
 --    email) in listReservationsForUser.
@@ -1131,7 +1128,7 @@ notify pgrst, 'reload schema';
 -- and unchanged (for legitimate flows) after it.
 
 -- ---------------------------------------------------------------------------
--- 1a. DB-M1 — guard_profile_role (0001) without the admin branch.
+-- 1a. guard_profile_role (0001) without the admin branch.
 --     An anon/authenticated caller can never change a role now; only
 --     the no-JWT (SQL Editor / direct DB) and service-role channels
 --     pass, exactly as the bootstrap and the backend require.
@@ -1155,7 +1152,7 @@ create trigger profiles_guard_role before update on public.profiles
   for each row execute function public.guard_profile_role();
 
 -- ---------------------------------------------------------------------------
--- 1b. DB-M1 — guard_profile_authority (0016) without the admin branch.
+-- 1b. guard_profile_authority (0016) without the admin branch.
 -- ---------------------------------------------------------------------------
 create or replace function public.guard_profile_authority()
 returns trigger language plpgsql security definer set search_path = public as $$
@@ -1176,7 +1173,7 @@ create trigger profiles_guard_authority before update on public.profiles
   for each row execute function public.guard_profile_authority();
 
 -- ---------------------------------------------------------------------------
--- 1c. DB-M1 — the privilege layer that binds despite privilege-OR:
+-- 1c. the privilege layer that binds despite privilege-OR:
 --     revoke table-level UPDATE from the API roles, re-assert the
 --     authority-column revokes from 0001/0016, then grant UPDATE
 --     back to authenticated on ONLY the non-authority columns
@@ -1189,7 +1186,7 @@ revoke update (role, permissions, mfa_required) on public.profiles from anon, au
 grant update (full_name, phone, addresses, favorites, updated_at) on public.profiles to authenticated;
 
 -- ---------------------------------------------------------------------------
--- 2. DB-M2 — audit_events is append-only at the database level.
+-- 2. audit_events is append-only at the database level.
 --    One guard function, two triggers; both raise unconditionally.
 -- ---------------------------------------------------------------------------
 create or replace function public.guard_audit_events_append_only()
@@ -1205,7 +1202,7 @@ create trigger audit_events_no_delete before delete on public.audit_events
   for each row execute function public.guard_audit_events_append_only();
 
 -- ---------------------------------------------------------------------------
--- 3. DB-M3 — missing hot-path indexes (see the header inventory).
+-- 3. Missing hot-path indexes (see the header inventory).
 -- ---------------------------------------------------------------------------
 create index if not exists reservations_user_id_idx
   on public.reservations (user_id);
@@ -1229,12 +1226,11 @@ create index if not exists audit_events_actor_created_idx
 notify pgrst, 'reload schema';
 
 -- ===========================================================================
--- 0018 — Shared rate-limit store (Mega Audit #2 OPS-M1): rate_limit_counters table (RLS on, no policies — service-role only) + the single atomic rate_limit_hit RPC, so every limiter's per-IP budget is shared across serverless instances instead of living in one instance's memory.
+-- 0018: shared rate-limit store, rate_limit_counters table (RLS on, no policies, service-role only) + the single atomic rate_limit_hit RPC, so every limiter's per-IP budget is shared across serverless instances instead of living in one instance's memory.
 -- (appended 2026-10-23 — identical to supabase/migrations/0018_rate_limit_store.sql)
 -- ===========================================================================
 
--- Ember & Co. — migration 0018: shared rate-limit store
--- (Mega Audit #2, Medium OPS-M1).
+-- Ember & Co. migration 0018: shared rate-limit store.
 --
 -- Every rate limiter (express-rate-limit) used the library's default
 -- in-memory store. The app runs as Vercel serverless functions, so

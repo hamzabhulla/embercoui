@@ -7,7 +7,7 @@ import { FakeStripeService } from './fakeStripe';
 import { FakeStorageService } from './fakeStorage';
 import { FakeAuthAdminService } from './fakeAuthAdmin';
 
-// Phase C — Security & Activity: session events written from verified
+// Security & Activity: session events written from verified
 // tokens, failed sign-ins as honestly-flagged client reports, audit
 // hooks on the main admin mutations, and the security:view-gated
 // read API + CSV export. Route behaviour runs over the fake
@@ -297,7 +297,7 @@ describe('change-history hooks on admin mutations', () => {
   });
 });
 
-describe('review moderation — Change History (mega-audit High H1)', () => {
+describe('review moderation — Change History', () => {
   const reviewRows = (repo: FakeRepository) => repo.auditEvents.filter((e) => e.action.startsWith('review.'));
 
   it('review.* actions land in the change category, verified — like menu_item.* content moderation', () => {
@@ -326,7 +326,7 @@ describe('review moderation — Change History (mega-audit High H1)', () => {
     expect(rows[0].changes).toEqual({ isApproved: { from: false, to: true } });
     // Identifying fields only (author + rating, the reservation
     // summary precedent): the comment is customer free text and the
-    // Phase C body-hygiene rule keeps it out of the log entirely.
+    // The body-hygiene rule keeps it out of the log entirely.
     expect(rows[0].summary).toContain('Pending Pete');
     expect(rows[0].summary).toContain('4 stars');
     expect(JSON.stringify(rows[0])).not.toContain('Awaiting moderation.');

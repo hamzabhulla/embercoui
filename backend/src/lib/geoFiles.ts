@@ -17,7 +17,7 @@ import type { MenuItemDTO, PublicSettingsDTO } from '../repositories/types';
  *  - pay on delivery is stated because it is always available; card
  *    payment is mentioned only as "offered when enabled" — the
  *    generator never claims a live card flow.
- *  - the reservation-fee sentence comes from the Phase F EFFECTIVE
+ *  - the reservation-fee sentence comes from the EFFECTIVE
  *    rule (lib/reservationFee.ts): a fee is stated, with its amount,
  *    only when a booking would actually be charged one; otherwise
  *    booking is described as free unless the restaurant sets a fee.

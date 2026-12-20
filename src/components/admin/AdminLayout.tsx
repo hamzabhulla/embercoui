@@ -56,7 +56,7 @@ export function AdminGuard({ children }: { children: React.ReactNode }) {
     return <GuardLoading />;
   }
   if (!user) {
-    // The dedicated admin sign-in (Phase B) — admin routes never send
+    // The dedicated admin sign-in, admin routes never send
     // anyone to the customer auth screens anymore.
     return <Navigate to="/admin/login" replace />;
   }
@@ -106,18 +106,18 @@ function AdminShell() {
   const { locked, lock } = useLock();
   const navigate = useNavigate();
   const [menuOpen, setMenuOpen] = useState(false);
-  // Login Activity (Phase C): the sign-out is reported BEFORE the
+  // Login Activity: the sign-out is reported BEFORE the
   // token is discarded — afterwards there is no verified identity
   // left for the server to record. The report is best-effort and
   // never blocks the sign-out itself. The persisted screen-lock
-  // flag (Phase D) goes with it, so the next sign-in in this tab
+  // flag goes with it, so the next sign-in in this tab
   // never inherits the lock.
   const handleSignOut = async () => {
     await reportAdminSessionEvent('logout');
     clearPersistedScreenLock();
     await signOut();
   };
-  // Two-factor gate (Phase B): until /admin/me has answered, no admin
+  // Two-factor gate: until /admin/me has answered, no admin
   // screen renders at all — the caller's MFA state is part of whether
   // they may see data, and the backend 403s every data route meanwhile
   // anyway. An unsatisfied requirement replaces the whole shell with
@@ -132,7 +132,7 @@ function AdminShell() {
       </div>
     );
   }
-  // Screen lock (Phase D): a locked screen is replaced wholesale by
+  // Screen lock: a locked screen is replaced wholesale by
   // the locked view — the live PII-masked orders board plus the
   // unlock panel — whatever URL was asked for. No sidebar, no other
   // section renders until the step-up verification succeeds.

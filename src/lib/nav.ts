@@ -7,7 +7,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
  * The reservation form is a section (id="reservations") on the HOME page
  * only, so a bare href="#reservations" link is dead on every other page —
  * it either does nothing or reloads the site at '/#reservations' with the
- * hash dropped (audit M-11). These helpers make every "Reserve" link
+ * hash dropped. These helpers make every "Reserve" link
  * reach the section from anywhere:
  *
  *  - On the home page: smooth-scroll straight to the section.

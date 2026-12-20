@@ -1,5 +1,5 @@
 /**
- * Two-factor state as reported by GET /admin/me (Phase B). The
+ * Two-factor state as reported by GET /admin/me. The
  * backend resolves it per request (per-person flag over role
  * default, checked against the verified token's aal) — the client
  * never computes enforcement itself; it only renders what /me says:

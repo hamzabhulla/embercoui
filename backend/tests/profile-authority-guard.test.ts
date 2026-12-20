@@ -2,8 +2,8 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-// Migration 0016 — profile authority-column guard (mega-audit blocker
-// B1). There is no live Postgres in this suite, so the migration's
+// Migration 0016: profile authority-column guard. There is
+// no live Postgres in this suite, so the migration's
 // SHAPE is pinned here exactly the way src/lib/geo.test.ts pins
 // index.html: read the shipped .sql and assert the statements that
 // close the hole are present, correctly targeted and idempotent.
@@ -26,8 +26,8 @@ const sql = raw
   .filter((line) => !line.trimStart().startsWith('--'))
   .join('\n');
 const lower = sql.toLowerCase();
-// Audit follow-up: the pins below also need INLINE comments gone —
-// mutation M5b replaced the raise with `return new` and left the
+// The checks below also need inline comments gone,
+// a mutation test replaced the raise with `return new` and left the
 // raise text in a trailing `--` comment, which the full-line filter
 // above does not remove. stripInlineComments cuts `--` to end-of-line
 // only OUTSIDE single-quoted literals (a '' pair inside one is an
@@ -124,7 +124,7 @@ describe('migration 0016 — profile authority guard', () => {
     expect(lower).not.toMatch(/\b(insert into|update public|delete from|alter table|create table)\b/);
   });
 
-  it('pins the full firing condition as ONE OR statement, so or→and cannot slip through (audit M2)', () => {
+  it('pins the full firing condition as ONE OR statement, so or→and cannot slip through', () => {
     // The existing either-column test pins each half separately; an
     // `and` between them would still pass it while letting a
     // single-column self-grant through. Pin the joined condition.
@@ -134,12 +134,12 @@ describe('migration 0016 — profile authority guard', () => {
     );
   });
 
-  it('pins the trigger EXECUTE clause to guard_profile_authority, not the role guard (audit M3)', () => {
+  it('pins the trigger EXECUTE clause to guard_profile_authority, not the role guard', () => {
     expect(normalisedExec).toContain('execute function public.guard_profile_authority()');
     expect(normalisedExec).not.toContain('execute function public.guard_profile_role()');
   });
 
-  it('pins guard-body structure: the firing condition precedes the raise and no return precedes it (audit M4)', () => {
+  it('pins guard-body structure: the firing condition precedes the raise and no return precedes it', () => {
     // An early `return new;` at the top of the body would neuter the
     // guard while leaving every statement pin above intact. The two
     // legitimate branch returns (and the final one) all come AFTER
@@ -157,7 +157,7 @@ describe('migration 0016 — profile authority guard', () => {
     expect(firstReturnIdx).toBeGreaterThan(conditionIdx);
   });
 
-  it('pins the raise as executable code in the inline-comment-stripped SQL, not comment text (audit M5b)', () => {
+  it('pins the raise as executable code in the inline-comment-stripped SQL, not comment text', () => {
     expect(execSql).toContain(raiseStatement);
     expect(normalisedExec).toContain(raiseStatement);
   });

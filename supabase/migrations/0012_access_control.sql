@@ -1,4 +1,4 @@
--- Ember & Co. — migration 0012: access control foundation (Phase A).
+-- Ember & Co. migration 0012: access control foundation.
 --
 -- Three roles for the admin panel: Owner (profiles.role = 'admin', the
 -- original super admin), the NEW 'manager' role, and 'staff'. On top of
@@ -16,8 +16,8 @@
 --   - role_permissions: one row per assignable role holding the owner's
 --     edited defaults (seeded here with the built-in defaults).
 --   - profiles.permissions: per-person overrides (jsonb, nullable).
---   - audit_events: the append-only activity log foundation (Phase C
---     builds the Security & Activity UI on it). Rows are written ONLY by
+--   - audit_events: the append-only activity log behind the
+--     Security & Activity UI. Rows are written ONLY by
 --     the backend service role; RLS is enabled with NO client policies,
 --     so anon/authenticated clients can neither read nor write it.
 --
@@ -92,8 +92,7 @@ alter table public.role_permissions enable row level security;
 alter table public.profiles add column if not exists permissions jsonb;
 
 -- ---------------------------------------------------------------------------
--- 4. audit_events — append-only activity log (foundation; Phase C adds
---    the hooks on every mutation and the admin UI).
+-- 4. audit_events: append-only activity log.
 -- ---------------------------------------------------------------------------
 create table if not exists public.audit_events (
   id uuid primary key default gen_random_uuid(),

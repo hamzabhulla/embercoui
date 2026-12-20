@@ -4,7 +4,7 @@ import { createApp } from '../src/app';
 import { FakeRepository, fakeVerifyToken, testEnv } from './fakeRepository';
 import { FakeStripeService } from './fakeStripe';
 
-// Audit-2 Fix 5 — money storage precision. Migration 0011 widens every
+// Money storage precision. Migration 0011 widens every
 // money column from numeric(10, 2) to numeric(12, 3); the SQL cannot run
 // in this suite, so these tests pin the half that CAN break in code:
 // no path between the admin's price entry and the customer's receipt
@@ -12,7 +12,7 @@ import { FakeStripeService } from './fakeStripe';
 // KWD (ISO exponent 3) against the fake repository, which stores JS
 // numbers at full precision — it stands in for the post-0011 column.
 // (Pre-0011, a real Postgres rounds these values at storage; that is
-// precisely why the owner must run the migration — see BUILD_LOG.)
+// precisely why the owner must run the migration.)
 
 const repo = new FakeRepository();
 const stripe = new FakeStripeService();

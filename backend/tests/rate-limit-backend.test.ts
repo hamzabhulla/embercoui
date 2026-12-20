@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 
-// OPS-M1 audit correction — the PRODUCTION backend's PostgREST reply
+// The PRODUCTION backend's PostgREST reply
 // parsing (createSupabaseRateLimitBackend → client.rpc) was correct
 // but unpinned: no test executed it. The Supabase client is stubbed
 // at the house seam (the '@supabase/supabase-js' module, as in

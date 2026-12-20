@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { apiRequest, fetchMenuItems } from './api';
 
-// Audit-2 fix 10 — the API client's status/error surface. TrackOrder
-// (fix 7) branches on exactly these three outcomes, so they are
+// The API client's status/error surface. TrackOrder
+// branches on exactly these three outcomes, so they are
 // pinned as a contract: a real 404 keeps its status (→ not-found
 // screen), a network/timeout failure reports status 0 (→ error
 // screen with Retry), and a 5xx keeps its status with an honest

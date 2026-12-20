@@ -880,7 +880,7 @@ describe('POST /api/v1/chat — booking with a fee in force', () => {
     expect(note).not.toContain('is reserved');
     expect(note).not.toMatch(/\b(error|invalid|failed|required|please provide)\b/i);
     expect(res.body.booking).toMatchObject({ id: created.id, feePaymentStatus: 'pending' });
-    // Step 10 (M3): the fee's payment handle rides in THIS response's
+    // The fee's payment handle rides in THIS response's
     // booking — the very intent the flow minted and stored — so the
     // widget can render the card step in the conversation.
     expect(res.body.booking.feePayment).toEqual({
@@ -904,7 +904,7 @@ describe('POST /api/v1/chat — booking with a fee in force', () => {
   });
 
   it('key-only card config (service present, provider cannot settle): the booking is free and carries no feePayment', async () => {
-    // Step 3 coherence, through chat: a raw Stripe service whose
+    // Through chat: a raw Stripe service whose
     // provider is not fully configured (no webhook secret) must mint
     // no intent — the route gates the service on the configured
     // flag, exactly as the form route does.
@@ -970,8 +970,8 @@ describe('POST /api/v1/chat — the booking dialogue the prompt teaches', () => 
     const system = lastSystem(fakeChat);
     expect(system).toContain('A booking fee of USD 5.00 applies to reservations: mention it graciously before you take the booking');
     expect(system).toContain('until that fee is paid, never call the table held or the booking confirmed');
-    // Step 10 (M3) + audit correction: the fee IS payable by card
-    // when booking — but neither the prompt nor the note asserts a
+    // The fee is payable by card when booking, but neither the
+    // prompt nor the note asserts a
     // card step exists in this conversation, because in the guard
     // configuration (server secrets set, no publishable key in the
     // browser) the widget renders no card step at all. The location

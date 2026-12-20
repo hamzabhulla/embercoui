@@ -65,7 +65,7 @@ export function ordersRouter(deps: { repo: Repository | null; verifyToken: Token
   });
 
   // Coupon validation is a public, unauthenticated code-guessing
-  // surface, so it gets its own per-IP budget (audit-2 fix 8). 60 per
+  // surface, so it gets its own per-IP budget. 60 per
   // 15 minutes is far beyond honest checkout use — a shopper re-checks
   // a handful of codes, and a failed check invites one retry — while
   // making bulk enumeration of valid codes impractical.
@@ -83,7 +83,7 @@ export function ordersRouter(deps: { repo: Repository | null; verifyToken: Token
       const body = req.body as z.infer<typeof orderSchema>;
       const r = repo();
 
-      // Idempotency replay (audit-2 fix 8). A retry carrying a key
+      // Idempotency replay. A retry carrying a key
       // that already created an order is answered from the STORED
       // order — BEFORE the kitchen-open gate and before any
       // re-pricing: the order exists, and a legitimate retry must not

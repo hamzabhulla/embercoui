@@ -1,5 +1,5 @@
--- Ember & Co. — migration 0013: owner-controlled two-factor
--- requirement (Phase B of the access system).
+-- Ember & Co. migration 0013: owner-controlled two-factor
+-- requirement.
 --
 -- profiles.mfa_required: boolean, NULLABLE by design. The column is a
 -- tri-state (backend/src/lib/mfa.ts resolves it on every admin

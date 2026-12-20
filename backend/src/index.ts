@@ -20,7 +20,7 @@ function main() {
     repo = createSupabaseRepository(env.supabaseUrl, env.supabaseServiceRoleKey);
     verifyToken = createSupabaseTokenVerifier(env.supabaseUrl, env.supabaseServiceRoleKey);
     authAdmin = createSupabaseAuthAdminService(env.supabaseUrl, env.supabaseServiceRoleKey);
-    // Shared rate-limit counters (OPS-M1, migration 0018). Safe to
+    // Shared rate-limit counters (migration 0018). Safe to
     // wire before 0018 runs: the store falls back per request to
     // in-memory counters on any error (see lib/rateLimitStore.ts).
     rateLimitBackend = createSupabaseRateLimitBackend(env.supabaseUrl, env.supabaseServiceRoleKey);
@@ -29,7 +29,7 @@ function main() {
   }
   let stripe: StripeService | null = null;
   if (env.stripeConfigured && env.stripeSecretKey) {
-    // stripeConfigured now requires BOTH secrets (mega-audit M2), so
+    // stripeConfigured now requires BOTH secrets, so
     // a constructed service can always settle what it mints.
     stripe = createStripeService(env.stripeSecretKey, env.stripeWebhookSecret);
   } else if (env.stripeSecretKey) {

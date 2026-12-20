@@ -19,7 +19,7 @@ import type {
   ReservationDTO, ReservationListFilter, ReservationRequestListFilter, ReservationRequestStatus, SectionKey,
 } from '../repositories/types';
 
-// Paged admin lists (audit Fix 9): the screens page with limit/offset
+// Paged admin lists: the screens page with limit/offset
 // and report the exact total, so nothing silently truncates at
 // PostgREST's 1000-row cap. Non-numeric or negative values are a client
 // error (400); a limit above the max is clamped, not rejected.
@@ -45,7 +45,7 @@ const RESERVATION_STATUSES = ['pending', 'confirmed', 'cancelled', 'completed'] 
 const statusSchema = z.object({ status: z.enum(ORDER_STATUSES) });
 const reservationStatusSchema = z.object({ status: z.enum(RESERVATION_STATUSES) });
 const RESERVATION_REQUEST_STATUSES = ['pending', 'approved', 'declined', 'handled'] as const;
-// Reservation edit (Phase G) — the Apply flow's save. Date/time rules
+// Reservation edit, the Apply flow's save. Date/time rules
 // mirror the create schemas above; every field is optional (a patch),
 // but a body that changes nothing and approves nothing is a client
 // error. `requestId` links the save to a customer's change request:
@@ -75,7 +75,7 @@ const reservationEditSchema = z
       ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'Nothing to save — change the date, time or guests first' });
     }
   });
-// Closing a change request (Phase G). A DECLINE must carry a reply —
+// Closing a change request. A DECLINE must carry a reply,
 // the guest is owed a reason, in writing, in their account; a silent
 // no is not an answer. Marking handled (sorted out by phone, say)
 // makes the reply optional.
@@ -108,7 +108,7 @@ const couponSchema = couponObject.superRefine((data, ctx) => {
   }
 });
 const roleSchema = z.object({ role: z.enum(['customer', 'admin', 'staff', 'manager']) });
-// Permission maps (Phase A): exactly the twelve section keys, each an
+// Permission maps: exactly the twelve section keys, each an
 // optional level; .strict() rejects unknown sections outright instead
 // of silently storing configuration the owner never made. The stored
 // map is sparse — sections the owner never set fall through to the
@@ -117,7 +117,7 @@ const permissionMapSchema = z
   .object(Object.fromEntries(SECTION_KEYS.map((s) => [s, z.enum(PERMISSION_LEVELS).optional()])))
   .strict();
 const permissionsBodySchema = z.object({ permissions: permissionMapSchema });
-// Two-factor requirement toggle (Phase B): the tri-state itself —
+// Two-factor requirement toggle: the tri-state itself,
 // true = required, false = not required, null = follow the role
 // default. Anything else (missing, a string) is a 400, never a guess.
 const mfaRequiredBodySchema = z.object({ mfaRequired: z.boolean().nullable() });
@@ -190,7 +190,7 @@ const siteLocationsSchema = z
   })
   .optional();
 // Global contact fields follow the SAME clear-field rule as the
-// per-location fields above (audit-2 fix 8): a blank value CLEARS the
+// per-location fields above: a blank value CLEARS the
 // field to null; a non-empty value is validated. Before, the same
 // "clear this field" gesture behaved inconsistently — phone '' was
 // stored verbatim while email '' failed validation with a 400.
@@ -261,12 +261,12 @@ interface AdminDeps {
   repo: Repository | null;
   verifyToken: TokenVerifier;
   storage: StorageService | null;
-  /** Supabase Auth Admin API (Phase B) — the owner's MFA factor reset. */
+  /** Supabase Auth Admin API, the owner's MFA factor reset. */
   authAdmin: AuthAdminService | null;
   /**
    * Whether a card provider is configured in this deployment. The
    * Settings screen needs it to say honestly when the reservation
-   * fee toggle cannot take effect yet (Phase F).
+   * fee toggle cannot take effect yet.
    */
   stripeConfigured?: boolean;
 }
@@ -281,7 +281,7 @@ export function adminRouter(deps: AdminDeps) {
   };
 
   // ------------------------------------------------------------------
-  // Route → section mapping (Phase A — owner-controlled permissions).
+  // Route → section mapping (owner-controlled permissions).
   // Every admin route is governed by ONE section: reads need 'view',
   // mutations need 'manage', resolved per request from the caller's
   // effective map (lib/permissions.ts). Endpoints marked OWNER are
@@ -301,10 +301,10 @@ export function adminRouter(deps: AdminDeps) {
   //   GET   /reservations                reservations:view
   //   POST  /reservations                reservations:manage
   //   PATCH /reservations/:id/status     reservations:manage
-  //   PATCH /reservations/:id            reservations:manage (Phase G edit;
+  //   PATCH /reservations/:id            reservations:manage (edit;
   //                                      with a requestId it is the Apply
   //                                      save and approves that request)
-  //   GET   /reservation-requests        reservations:view  (Phase G inbox)
+  //   GET   /reservation-requests        reservations:view (inbox)
   //   POST  /reservation-requests/:id/decline   reservations:manage
   //   POST  /reservation-requests/:id/handled   reservations:manage
   //   GET   /customers                   customers:view
@@ -327,17 +327,17 @@ export function adminRouter(deps: AdminDeps) {
   //   PUT   /permissions/roles/:role     OWNER
   //   GET   /settings                    settings:view
   //   PATCH /settings                    settings:manage
-  //   POST  /session-events              any privileged role (Phase C — Login
+  //   POST /session-events              any privileged role (Login
   //                                      Activity; written from the verified
   //                                      token, registered above the MFA gate
   //                                      like /me)
-  //   GET   /security/events             security:view (Phase C)
-  //   GET   /security/events.csv         security:view (Phase C)
+  //   GET   /security/events             security:view
+  //   GET   /security/events.csv         security:view
   //   The audit log is append-only: NO route creates (outside the
   //   server-side hooks), updates or deletes audit rows — for any
   //   role, the owner included.
   //
-  // Phase B adds a second, orthogonal gate: two-factor verification.
+  // Two-factor verification is a second, separate gate.
   // When the caller's effective mfa_required is in force (lib/mfa.ts —
   // per-person flag over role default; pre-0013 entirely off), every
   // route below must be reached with an aal2 token or it answers 403
@@ -386,7 +386,7 @@ export function adminRouter(deps: AdminDeps) {
   }
 
   // Per-field { from, to } diff over selected keys of two records,
-  // for the Phase C mutation audit hooks. Values are deep-compared
+  // for the mutation audit hooks. Values are deep-compared
   // (JSON), so only fields that ACTUALLY changed land in the diff —
   // and an empty diff means the write was a no-op, for which the
   // hooks write no audit row at all.
@@ -419,7 +419,7 @@ export function adminRouter(deps: AdminDeps) {
     } catch (err) { next(err); }
   });
 
-  // Session events (Phase C — Login Activity). The sign-in page
+  // Session events (Login Activity). The sign-in page
   // reports the three moments of an admin session; the row is written
   // from the VERIFIED token's identity (lib/audit.ts takes the actor
   // from req.user, never from the body — the strict schema makes a
@@ -466,7 +466,7 @@ export function adminRouter(deps: AdminDeps) {
     } catch (err) { next(err); }
   });
 
-  // The MFA gate (Phase B). Registered AFTER /me, so /me stays
+  // The MFA gate. Registered AFTER /me, so /me stays
   // reachable for the enrollment/challenge flow; every route below
   // passes through here first. The aal it judges is the one the token
   // VERIFIER read from the server-verified token (lib/auth.ts) — never
@@ -499,7 +499,7 @@ export function adminRouter(deps: AdminDeps) {
         .filter((o) => o.paymentStatus === 'paid' && o.currency === currency)
         .reduce((s, o) => s + o.total, 0);
       const byStatus = Object.fromEntries(ORDER_STATUSES.map((s) => [s, orders.filter((o) => o.status === s).length]));
-      // Section-assembled stats (Phase A): a block is included only when
+      // Section-assembled stats: a block is included only when
       // the caller may view the section it belongs to — order figures
       // ride on orders, revenue on finance, the customer count on
       // customers, pending reservations on reservations. The frontend
@@ -539,9 +539,9 @@ export function adminRouter(deps: AdminDeps) {
     try {
       const r = repo();
       const target = req.body.status as OrderStatus;
-      // Transition rules (audit Fix 8): judge the move against the
+      // Transition rules: judge the move against the
       // order's CURRENT state, not just the enum. The write is
-      // CONDITIONAL on that state (audit-2 fix 8): the repository
+      // CONDITIONAL on that state: the repository
       // applies it only while the order is still in the status read
       // here, so a concurrent transition (another admin, a
       // double-submit) can no longer be silently overwritten.
@@ -573,7 +573,7 @@ export function adminRouter(deps: AdminDeps) {
         res.status(409).json({ error: 'Order changed — refresh and try again', order: latest });
         return;
       }
-      // Change History (Phase C): a real transition is recorded with
+      // Change History: a real transition is recorded with
       // its from → to; a no-op write (target already current) and the
       // 409 path above record nothing — nothing changed.
       if (target !== previousStatus) {
@@ -680,7 +680,7 @@ export function adminRouter(deps: AdminDeps) {
   router.get('/reservations', requireSection('reservations', 'view'), async (req, res, next) => {
     try {
       const page = parsePage(req);
-      // Optional filters (audit-2 fix 3): `date` (YYYY-MM-DD) pins the
+      // Optional filters: `date` (YYYY-MM-DD) pins the
       // list to one day so the day board can page that date's complete
       // set; `status` gives stat chips an exact total via limit=1.
       // Same validation posture as the orders status filter: a malformed
@@ -749,11 +749,11 @@ export function adminRouter(deps: AdminDeps) {
     try {
       const r = repo();
       const target = req.body.status as ReservationDTO['status'];
-      // Same enforcement as orders (audit Fix 8): current state first,
+      // Same enforcement as orders: current state first,
       // then the transition table. The current row is fetched by id
-      // (audit Fix 9) — scanning the admin list silently lost rows once
+      // scanning the admin list silently lost rows once
       // the list outgrew a single page. The write is CONDITIONAL on
-      // the status read here (audit-2 fix 8), exactly like orders.
+      // the status read here, exactly like orders.
       const current = await r.getReservation(req.params.id);
       if (!current) throw new ApiError(404, 'Reservation not found');
       // Snapshot before the write (shared-reference hazard — see the
@@ -804,7 +804,7 @@ export function adminRouter(deps: AdminDeps) {
           throw new ApiError(409, 'That change request has already been handled');
         }
       }
-      // Snapshot BEFORE the write (the Phase C shared-reference
+      // Snapshot BEFORE the write (the shared-reference
       // hazard): the diff below compares against these values, never
       // against a row object the write may have mutated in place.
       const before = { date: current.date, time: current.time, guests: current.guests };
@@ -879,7 +879,7 @@ export function adminRouter(deps: AdminDeps) {
   // a non-pending one, close it conditionally (exactly one outcome
   // wins a race), and log it. The reply TEXT is the customer's to
   // read in their account — Change History records only WHETHER one
-  // was given (the Phase C no-message-bodies posture).
+  // was given (the no-message-bodies posture).
   async function closeReservationRequest(
     req: AuthedRequest,
     target: 'declined' | 'handled',
@@ -927,13 +927,13 @@ export function adminRouter(deps: AdminDeps) {
     } catch (err) { next(err); }
   });
 
-  // Least-privilege history: production audit Fix 4 made customer PII,
+  // Least-privilege reads: customer PII,
   // the subscriber list (+ CSV export), staff accounts, finance and
   // settings admin-only, with staff keeping dashboard, orders, menu,
-  // reservations, reviews and coupon reads. Phase A generalizes those
+  // reservations, reviews and coupon reads. The permission model generalizes those
   // hard-coded gates into the owner-controlled section map (see the
   // mapping table above): the built-in staff/manager defaults reproduce
-  // the Fix-4 split, and the owner can now widen or narrow it per role
+  // the split, and the owner can now widen or narrow it per role
   // and per person.
   router.get('/customers', requireSection('customers', 'view'), async (req, res, next) => {
     try {
@@ -953,7 +953,7 @@ export function adminRouter(deps: AdminDeps) {
       // route-level aggregation the dashboard/finance routes use),
       // never the loaded page: a page-local average would silently
       // misreport the public rating once reviews exceed one page
-      // (audit-2 fix 6). Approved-only, exactly as the UI computed them.
+      // Approved-only, exactly as the UI computed them.
       const all = await r.adminListReviews();
       const approved = all.filter((x) => x.isApproved);
       const distribution: Record<string, number> = {};
@@ -972,8 +972,8 @@ export function adminRouter(deps: AdminDeps) {
     try {
       const r = repo();
       const target = req.body.isApproved as boolean;
-      // The BEFORE state, for the audit row (Phase C hook — the last
-      // mutation family to gain one, mega-audit High H1): read the
+      // The BEFORE state, for the audit row (the last
+      // mutation family to gain one): read the
       // review by id BEFORE the write and snapshot the approval flag
       // as a primitive (shared-reference hazard — see the orders
       // handler). A missing review is the same 404 as before and
@@ -986,7 +986,7 @@ export function adminRouter(deps: AdminDeps) {
       // Change History: a real flip is recorded with its true
       // from → to; a no-op write (already in the target state)
       // records nothing — nothing changed (same rule as orders,
-      // menu and coupons). BODY HYGIENE (the Phase C rule): the
+      // menu and coupons). BODY HYGIENE: the
       // review's comment is customer free text and is NEVER logged —
       // the row carries only the author name and rating as
       // identifiers (the reservation.created summary likewise names
@@ -1031,7 +1031,7 @@ export function adminRouter(deps: AdminDeps) {
       // Optional `since` (ISO 8601): the returned total then counts
       // only subscribers who joined at/after it — the "new this week"
       // stat reads it with limit=1 instead of counting a loaded page
-      // (audit-2 fix 6). An unparseable value is a client error (400),
+      // An unparseable value is a client error (400),
       // same posture as parsePage.
       const rawSince = req.query.since;
       let since: string | undefined;
@@ -1266,7 +1266,7 @@ export function adminRouter(deps: AdminDeps) {
     } catch (err) { next(err); }
   });
 
-  // The person's two-factor requirement (Phase B). Owner-only like
+  // The person's two-factor requirement. Owner-only like
   // every other access decision: a manager holding staff:manage gets
   // a 403 here — who must prove a second factor is not an assignable
   // capability either.
@@ -1300,7 +1300,7 @@ export function adminRouter(deps: AdminDeps) {
     } catch (err) { next(err); }
   });
 
-  // Reset a person's MFA factors (Phase B): the recovery path for a
+  // Reset a person's MFA factors: the recovery path for a
   // locked-out account. Deletes EVERY factor on the account through
   // the Supabase Admin API, so the person's next sign-in lands on
   // enrollment again (when their requirement is in force). Owner-only.
@@ -1385,7 +1385,7 @@ export function adminRouter(deps: AdminDeps) {
     } catch (err) { next(err); }
   });
 
-  // Settings audit diff (Phase C): top-level scalar keys carry their
+  // Settings audit diff: top-level scalar keys carry their
   // real from → to; the two object values flatten one level
   // (openingHours.<day>, siteLocations.<group>.<field>) so a change
   // names the exact field instead of dumping whole objects into the
@@ -1450,9 +1450,9 @@ export function adminRouter(deps: AdminDeps) {
   });
 
   // ------------------------------------------------------------------
-  // Security & Activity reads (Phase C). Gated on security:view — the
+  // Security & Activity reads. Gated on security:view, the
   // built-in defaults give it to NO role but the owner, who can grant
-  // 'view' per role/person through the Phase A editors. These are the
+  // 'view' per role/person through the editors. These are the
   // ONLY audit reads, and there is no write path: the log is
   // append-only, written solely by the server hooks above.
   //

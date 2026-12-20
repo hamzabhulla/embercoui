@@ -62,7 +62,7 @@ export default function TrackOrder() {
     // an order that belongs to another account — that is the ONLY
     // failure allowed to say "not found". Everything else (offline,
     // timeout, 5xx) means "we couldn't check", never a claim that the
-    // order does not exist (audit-2, TrackOrder failure honesty).
+    // order does not exist.
     if (res.status === 404) {
       if (!foundRef.current) setState('missing');
     } else if (!silent) {
@@ -93,7 +93,7 @@ export default function TrackOrder() {
   // realtime events are restricted by row-level security. It stops for
   // good once the order reaches a terminal state (delivered/cancelled):
   // nothing can change after that, so polling forever just burns
-  // requests (audit fix 15).
+  // requests.
   const status = order?.status;
   useEffect(() => {
     if (status === 'delivered' || status === 'cancelled') return;

@@ -12,7 +12,7 @@ interface PaymentDeps {
   stripe: StripeService | null;
   verifyToken: TokenVerifier;
   /**
-   * The corrected configured flag (mega-audit M2: secret key AND
+   * The configured flag (secret key AND
    * webhook secret). When explicitly false, a raw service object
    * must not mint or settle anything — the provider cannot settle.
    * Unpassed preserves the historical service-presence behaviour.
@@ -142,7 +142,7 @@ export function paymentsRouter(deps: PaymentDeps) {
 
 /**
  * Honest handling for money that genuinely arrived on a CANCELLED
- * order/reservation (mega-audit M1): the guarded repository
+ * order/reservation: the guarded repository
  * transitions refuse to mark it paid (so it is never counted as
  * revenue and never holds seats), but the charge is REAL — the owner
  * must be able to see it and refund it. This records a server-side
@@ -177,7 +177,7 @@ export function createWebhookHandler(deps: Pick<PaymentDeps, 'repo' | 'stripe' |
       const isPaymentEvent = event.type === 'payment_intent.succeeded' || event.type === 'payment_intent.payment_failed';
       if (event.paymentIntentId && isPaymentEvent) {
         // Routing is by the intent's metadata (lib/stripe.ts):
-        // 'reservation_fee' is a Phase F booking fee; NO type is the
+        // 'reservation_fee' is a booking fee; NO type is the
         // order flow's shape (its intents carry only { orderId });
         // any other type is a foreign purpose sharing this Stripe
         // account — acked and left completely untouched.
@@ -196,7 +196,7 @@ export function createWebhookHandler(deps: Pick<PaymentDeps, 'repo' | 'stripe' |
           } else if (event.type === 'payment_intent.succeeded' && reservation.status === 'cancelled' && reservation.feePaymentStatus !== 'paid') {
             // The fee's money arrived but the booking is cancelled:
             // the guarded transition refused to mark it paid. Record
-            // it for the owner (M1 analogue) — never silently.
+            // it for the owner (same guard), never silently.
             await recordPaymentOnCancelled(deps.repo, {
               actorId: null,
               actorLabel: 'Stripe webhook',
@@ -228,7 +228,7 @@ export function createWebhookHandler(deps: Pick<PaymentDeps, 'repo' | 'stripe' |
             // The money genuinely arrived but the order is cancelled:
             // the guarded transition refused to mark it paid, so it is
             // NOT revenue. Record it for the owner instead of letting
-            // it vanish (mega-audit M1) — the refund path is the
+            // it vanish, the refund path is the
             // Stripe dashboard, exactly as the admin cancel copy says.
             await recordPaymentOnCancelled(deps.repo, {
               actorId: null,

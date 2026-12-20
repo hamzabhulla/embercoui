@@ -296,7 +296,6 @@ All endpoints live under `/api/v1`. Admin routes are individually gated by secti
 - **Risk-weighted coverage** — tests concentrate on the dangerous parts: money precision, order and payment flows, the authorization matrix, privilege-escalation guards, MFA, rate limiting, pagination at scale, Stripe webhooks, and the AI chat's deadlines and booking flow.
 - **Repository pattern** — the data layer sits behind an interface, so the full API test suite runs with no live database.
 - **Three CI jobs** on every PR and on `main` / `develop`: frontend (lint → typecheck → build), backend (lint → typecheck → test → build), and a **`vercel-entry` gate** that compiles the serverless function with Vercel's own builder and checks the health endpoint answers — catching deploy-only failures that local tests can't see.
-- **Adversarial review gates** — each build phase had to pass an audit before the next began. The full trail, including the failures and their fixes, is in [`BUILD_LOG.md`](BUILD_LOG.md).
 
 ---
 

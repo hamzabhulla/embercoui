@@ -13,7 +13,7 @@ import { stripePromise } from '../lib/stripe.ts';
 // slots only on mobile, 17:00/17:30 only on desktop) — the same kitchen
 // hours must be offered everywhere. The guest counts come from the
 // same shared list too (lib/partySize.ts): desktop once stopped at 8
-// and mobile at 7 while the server accepted 20 (audit-2 CF-M2).
+// and mobile at 7 while the server accepted 20.
 const TIME_SLOTS = [
   '12:00', '12:30', '13:00', '13:30',
   '17:00', '17:30', '18:00', '18:30', '19:00', '19:30',

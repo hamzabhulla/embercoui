@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { createApp } from '../src/app';
 import { FakeRepository, fakeVerifyToken, testEnv } from './fakeRepository';
 
-// Production audit Fix 7 — abuse & validation hardening on order creation.
+// Abuse & validation hardening on order creation.
 // This file gets its own app + repository so its request volume never eats
 // the per-IP order budget of the other suites (each file runs a fresh app).
 const repo = new FakeRepository();

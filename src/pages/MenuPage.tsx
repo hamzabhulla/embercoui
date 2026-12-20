@@ -12,7 +12,7 @@ const filters = ['All', 'Vegan', 'Spicy', 'Gluten Free'];
 
 // ─── Dietary tag helper (pure, defined outside component) ────────────────────
 // TRUTH ONLY: a dish matches a dietary filter solely because the API says
-// so (audit fix 15). The old version also guessed from hardcoded item IDs
+// so. The old version also guessed from hardcoded item IDs
 // and description keywords, which labelled dishes vegan/spicy/gluten-free
 // that the kitchen never tagged — a butter-pastry tart showed as "Vegan".
 function getDietaryTags(item: MenuItem): string[] {
@@ -220,7 +220,7 @@ export default function MenuPage() {
   }, []);
 
   // Sidebar/pill categories come from the fetched items themselves
-  // (audit M-6) — a category added or renamed in the admin panel shows
+  // a category added or renamed in the admin panel shows
   // up here without a code change. A selection that no longer exists
   // falls back to All.
   const categories = deriveCategories(menuItems);
@@ -435,7 +435,7 @@ export default function MenuPage() {
             </div>
           ) : menuStatus === 'error' ? (
             /* The menu genuinely failed to load — say so, offer a way
-               back, and never substitute another list (audit H-1). */
+               back, and never substitute another list. */
             <div className="py-20 text-center">
               <p className="text-[#1C2B1E]/70 text-[15px] leading-relaxed mb-8" style={{ fontFamily: 'Jost, sans-serif', fontWeight: 300 }}>
                 Our menu couldn&rsquo;t load — please check your connection and try again.

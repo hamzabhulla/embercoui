@@ -1,5 +1,5 @@
 /**
- * The persisted half of the admin screen lock (Phase D) — the small
+ * The persisted half of the admin screen lock, the small
  * sessionStorage record that gives the lock screen-lock semantics:
  * it survives a refresh of the tab, dies with the tab, and is gone
  * on sign-out and on unlock.

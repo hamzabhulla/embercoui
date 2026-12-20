@@ -1,5 +1,5 @@
 /**
- * Customer-PII masking for the admin screen lock (Phase D). One
+ * Customer-PII masking for the admin screen lock. One
  * treatment, defined once, used by every PII spot the locked orders
  * board renders — so the masking can never drift per component.
  *

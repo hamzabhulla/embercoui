@@ -87,7 +87,7 @@ export default function Navbar({ forceDark = false }: { forceDark?: boolean }) {
       navigate('/contact');
     } else if (link === 'Reservations') {
       // The section lives on the home page — a plain '/#reservations'
-      // anchor would reload the site and drop the scroll (audit M-11).
+      // anchor would reload the site and drop the scroll.
       goToReservations(e);
     }
   };

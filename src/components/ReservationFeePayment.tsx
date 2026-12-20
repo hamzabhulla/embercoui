@@ -18,7 +18,7 @@ export const RESERVATION_FEE_APPEARANCE: Appearance = {
 };
 
 /**
- * The booking-fee card step (Phase F), modelled on Checkout's card
+ * The booking-fee card step, modelled on Checkout's card
  * form: the server has already created the booking and its payment
  * intent; confirming here is what pays the fee. A declined card is an
  * honest error and the step stays open for another try — the booking

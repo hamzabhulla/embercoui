@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-// Phase G — the REAL Supabase repository's reservation-request
+// The REAL Supabase repository's reservation-request
 // surface, pinned against the shared PostgREST miniature
 // (./stubSupabase): the account visibility query (linked OR
 // case-insensitive email match, de-duplicated, upcoming-first), the

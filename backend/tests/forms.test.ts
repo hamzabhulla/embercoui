@@ -6,7 +6,7 @@ import { FakeRepository, dateFromToday, fakeVerifyToken, testEnv } from './fakeR
 const repo = new FakeRepository();
 const app = createApp({ env: testEnv(), repo, verifyToken: fakeVerifyToken });
 // A relative future date: a fixed calendar date here would rot into
-// the past and fail every happy-path test below (audit-2 B-M4).
+// the past and fail every happy-path test below.
 const reservation = { name: 'Jane Guest', email: 'jane@example.com', phone: '+1 555 000 1234', date: dateFromToday(30), time: '19:00', guests: 2 };
 
 describe('POST /reservations', () => {
@@ -80,7 +80,7 @@ describe('POST /reviews', () => {
   });
 });
 
-describe('form hardening (audit minors)', () => {
+describe('form hardening', () => {
   it('ignores a spoofed userId on guest reservations', async () => {
     const res = await request(app).post('/api/v1/reservations').send({ ...reservation, userId: 'admin-1', status: 'confirmed' });
     expect(res.status).toBe(201);

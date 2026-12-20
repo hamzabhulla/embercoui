@@ -1,9 +1,8 @@
--- Ember & Co. — migration 0017: database hardening (Mega Audit #2,
--- Mediums DB-M1 + DB-M2 + DB-M3).
+-- Ember & Co. migration 0017: database hardening.
 --
 -- Three independent hardenings, one file:
 --
--- 1. DB-M1 — the profile authority guards (0001's guard_profile_role,
+-- 1. The profile authority guards (0001's guard_profile_role,
 --    0016's guard_profile_authority) had an "admin branch": a caller
 --    whose profile row said role='admin' could change ANY profile's
 --    role / permissions / mfa_required directly through PostgREST.
@@ -50,7 +49,7 @@
 --    privileges are not touched, and the service role is not
 --    revoked — backend reads/writes are unaffected.
 --
--- 2. DB-M2 — audit_events was append-only by code discipline only:
+-- 2. audit_events was append-only by code discipline only:
 --    the backend INSERTs and SELECTs it (grep-verified: the single
 --    insert and the list query in supabaseRepository.ts; no UPDATE,
 --    DELETE, upsert or truncate exists anywhere in backend,
@@ -65,7 +64,7 @@
 --    mutation channel this migration deliberately does not claim
 --    to close. INSERTs are untouched — the log keeps working.
 --
--- 3. DB-M3 — hot-path indexes the audit found missing. Inventory
+-- 3. Missing hot-path indexes. Inventory
 --    first (0001 + 0007 + 0012 + 0014): reservations had only
 --    (reservation_date, status) and (fee_payment_intent_id);
 --    reviews and profiles had NO secondary indexes at all;
@@ -78,7 +77,8 @@
 --    created_at direction follows the repository's actual ordering:
 --    every affected list orders created_at DESC (reviews admin list
 --    and public approved list, the customers list filtered by role,
---    the audit list), so the composites carry created_at desc. The
+--    Security & Activity list), so the composites carry
+--    created_at desc. The
 --    two reservations single-column indexes serve the account
 --    page's "your reservations" lookups (by user_id, and by guest
 --    email) in listReservationsForUser.
@@ -93,7 +93,7 @@
 -- and unchanged (for legitimate flows) after it.
 
 -- ---------------------------------------------------------------------------
--- 1a. DB-M1 — guard_profile_role (0001) without the admin branch.
+-- 1a. guard_profile_role (0001) without the admin branch.
 --     An anon/authenticated caller can never change a role now; only
 --     the no-JWT (SQL Editor / direct DB) and service-role channels
 --     pass, exactly as the bootstrap and the backend require.
@@ -117,7 +117,7 @@ create trigger profiles_guard_role before update on public.profiles
   for each row execute function public.guard_profile_role();
 
 -- ---------------------------------------------------------------------------
--- 1b. DB-M1 — guard_profile_authority (0016) without the admin branch.
+-- 1b. guard_profile_authority (0016) without the admin branch.
 -- ---------------------------------------------------------------------------
 create or replace function public.guard_profile_authority()
 returns trigger language plpgsql security definer set search_path = public as $$
@@ -138,7 +138,7 @@ create trigger profiles_guard_authority before update on public.profiles
   for each row execute function public.guard_profile_authority();
 
 -- ---------------------------------------------------------------------------
--- 1c. DB-M1 — the privilege layer that binds despite privilege-OR:
+-- 1c. the privilege layer that binds despite privilege-OR:
 --     revoke table-level UPDATE from the API roles, re-assert the
 --     authority-column revokes from 0001/0016, then grant UPDATE
 --     back to authenticated on ONLY the non-authority columns
@@ -151,7 +151,7 @@ revoke update (role, permissions, mfa_required) on public.profiles from anon, au
 grant update (full_name, phone, addresses, favorites, updated_at) on public.profiles to authenticated;
 
 -- ---------------------------------------------------------------------------
--- 2. DB-M2 — audit_events is append-only at the database level.
+-- 2. audit_events is append-only at the database level.
 --    One guard function, two triggers; both raise unconditionally.
 -- ---------------------------------------------------------------------------
 create or replace function public.guard_audit_events_append_only()
@@ -167,7 +167,7 @@ create trigger audit_events_no_delete before delete on public.audit_events
   for each row execute function public.guard_audit_events_append_only();
 
 -- ---------------------------------------------------------------------------
--- 3. DB-M3 — missing hot-path indexes (see the header inventory).
+-- 3. Missing hot-path indexes (see the header inventory).
 -- ---------------------------------------------------------------------------
 create index if not exists reservations_user_id_idx
   on public.reservations (user_id);

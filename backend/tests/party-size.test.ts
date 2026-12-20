@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { MAX_PARTY_SIZE, OVER_PARTY_SIZE_MESSAGE } from '../src/lib/partySize';
 import { reservationSchema } from '../src/routes/forms';
 
-// CF-M2 pin + boundary: the server is the truth for the online
+// Party-size boundary: the server is the truth for the online
 // party-size cap. The frontend mirror (src/lib/partySize.ts) is
 // pinned to the same 20 by its own suite.
 describe('MAX_PARTY_SIZE (backend)', () => {

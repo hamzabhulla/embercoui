@@ -27,7 +27,7 @@ import AdminLayout, { AdminGuard } from './components/admin/AdminLayout';
 import { SectionGate } from './components/admin/PermissionsContext';
 import UnlockReturnCourier from './components/admin/UnlockReturnCourier';
 
-// Route-level code splitting (audit fix 16): the heavy customer pages
+// Route-level code splitting: the heavy customer pages
 // (checkout pulls in Stripe, account and order tracking are large) and
 // the whole admin console load as separate chunks on first visit, so a
 // customer browsing the menu no longer downloads the admin panel.
@@ -106,7 +106,7 @@ function App() {
   // Landing on (or navigating to) '/#reservations' — via a Reserve
   // link on another page or a fresh page load — scrolls to the
   // reservation section once the home page has rendered. Bare
-  // '#reservations' anchors elsewhere are dead (audit M-11); the
+  // '#reservations' anchors elsewhere are dead; the
   // useGoToReservations helper in lib/nav.ts routes through here.
   useEffect(() => {
     if (canonicalPath === '/' && location.hash === '#reservations') {
@@ -155,7 +155,7 @@ function App() {
           {/* The auth screens are modals rendered by the second <Routes>
               below — here they render null so the page behind a login
               modal stays empty chrome, exactly as before. Any other
-              unknown path gets the real 404 page (audit fix 16); it used
+              unknown path gets the real 404 page; it used
               to render the same blank chrome. */}
           <Route path="/login" element={null} />
           <Route path="/signup" element={null} />

@@ -6,7 +6,7 @@ import {
 } from '../../components/admin/ui';
 
 /**
- * Security & Activity (Phase C) — the owner's window into the
+ * Security & Activity, the owner's window into the
  * append-only audit log. Two tabs over ONE read API
  * (GET /admin/security/events, gated server-side on security:view):
  *

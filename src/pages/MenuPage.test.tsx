@@ -3,7 +3,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-// Mega-audit Area 2, M3 — the Menu page, behaviourally. The REAL
+// Menu page behaviour. The real
 // page runs on the REAL useMenuItems hook and REAL CartProvider; the
 // menu is stubbed at the services/api seam (fetchMenuItems), auth at
 // its context seam (a guest, so cards render without favourite
@@ -13,7 +13,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 //
 // What is pinned: items render as the API returns them; categories
 // are derived from the items and selecting one filters; the dietary
-// filter matches through the Step 5 normaliser end-to-end (a tag
+// filter matches through the normaliser end-to-end (a tag
 // stored as 'Gluten-Free' satisfies the 'Gluten Free' filter);
 // search narrows by name; a zero-match filter shows the page's real
 // empty state.
@@ -99,7 +99,7 @@ describe('MenuPage — rendering and filtering', () => {
     expect(screen.queryByText('Truffle Forest Pasta')).toBeNull();
   });
 
-  it("the 'Gluten Free' filter matches a dish tagged 'Gluten-Free' (Step 5 normalisation, end-to-end)", async () => {
+  it("the 'Gluten Free' filter matches a dish tagged 'Gluten-Free' (normalisation, end-to-end)", async () => {
     setup();
     expect(await screen.findByText('Ember Classic Burger')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Gluten Free' }));

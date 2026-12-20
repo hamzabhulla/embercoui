@@ -338,7 +338,7 @@ export default function Account() {
     // duplicate pending reviews. The ref closes the in-flight window
     // the busy state alone cannot — a second submit fired before the
     // disabled button re-renders — so exactly one POST fires per
-    // submission intent (audit-2, review double-submit).
+    // submission intent (review double-submit).
     if (reviewInFlight.current) return;
     // A star rating with no words is not a review — require the comment
     // here, with the error shown at the field, not after a server round-trip.

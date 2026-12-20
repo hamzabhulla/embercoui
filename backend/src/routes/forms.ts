@@ -83,7 +83,7 @@ export interface ReservationCreation {
  * THE reservation creation flow — the one path every surface books
  * through (the website form, Ember AI), so a booking is a booking
  * however the guest makes it: same fee rule, same slot-capacity rule
- * (BE-M1 — a full slot is refused before any row exists), same
+ * (a full slot is refused before any row exists), same
  * repository write, same intent discipline. Failures behave exactly
  * as the form route always presented them — provider errors are
  * rethrown AFTER the fee compensation, and the one mid-flight race
@@ -115,7 +115,7 @@ export async function createReservationWithFee(
   // effective fee → the booking is exactly the pre-fee one.
   const settings = await repo.getSettings();
   const fee = effectiveReservationFee(settings, deps.stripe != null);
-  // ── Slot capacity (Mega Audit #2, BE-M1) ──────────────────────────
+  // ── Slot capacity ──────────────────────────
   // Enforced HERE, in the shared flow, so the website form and Ember
   // AI inherit it together. The ADMIN path never reaches this flow —
   // it writes through repo.adminCreateReservation directly — so the
@@ -163,7 +163,7 @@ export async function createReservationWithFee(
     fee,
   });
   if (!fee) return { reservation, feePayment: null };
-  // Fee booking, the order flow's Fix 1 discipline in one request:
+  // Fee booking, the order flow's discipline in one request:
   // the row exists owing its fee ('pending'), the intent is minted
   // against it (idempotency-keyed by the reservation, so a retried
   // submit Stripe-side dedupes), and the intent is stored
@@ -220,7 +220,7 @@ export function formsRouter(deps: { repo: Repository | null; verifyToken: TokenV
   // Built per router (not module-level, as this limiter used to be):
   // its store must belong to the app instance — separate apps get
   // separate fallback counters and share a budget ONLY through the
-  // OPS-M1 shared backend — never by accident of module scope.
+  // shared backend, never by accident of module scope.
   const formLimiter = rateLimit({
     windowMs: 15 * 60 * 1000,
     limit: 60,
@@ -242,7 +242,7 @@ export function formsRouter(deps: { repo: Repository | null; verifyToken: TokenV
       // form's response shape — { reservation } for a free booking,
       // { reservation, feePayment } when a fee's card step is owed.
       const { reservation, feePayment } = await createReservationWithFee(
-        // Mega-audit M2 coherence: the fee predicate inside the flow
+        // Fee check: the fee predicate inside the flow
         // reads the SERVICE's presence, so a raw service must not be
         // handed over when the (corrected) configured flag says the
         // provider cannot settle (key-only) — the booking stays free

@@ -37,7 +37,7 @@ export default function MenuSection() {
   const { format } = useCurrency();
   const navigate = useNavigate();
 
-  // Tabs are derived from the items themselves (audit M-6): a category
+  // Tabs are derived from the items themselves: a category
   // the restaurant adds or renames appears without a code change. If the
   // selected tab no longer exists (e.g. after a refetch), fall back to All.
   const categories = deriveCategories(menuItems);
@@ -124,7 +124,7 @@ export default function MenuSection() {
           </div>
         ) : status === 'error' ? (
           /* The menu genuinely failed to load — say so, never substitute
-             another list, and offer a way back (audit H-1). */
+             another list, and offer a way back. */
           <div className="text-center py-14">
             <p
               className="text-[#1C2B1E]/70 text-[15px] leading-relaxed mb-8"

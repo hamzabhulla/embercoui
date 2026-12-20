@@ -7,7 +7,7 @@ import { clearPersistedScreenLock } from './LockContext';
 import { ghostBtn, inputCls, labelCls, primaryBtn } from './ui';
 
 /**
- * The two-factor step of admin sign-in (Phase B): Supabase Auth TOTP,
+ * The two-factor step of admin sign-in: Supabase Auth TOTP,
  * driven entirely through supabase-js auth.mfa — no custom TOTP
  * anywhere. Shown when GET /admin/me reports the caller's requirement
  * as unsatisfied, both on /admin/login and inside the admin shell;
@@ -102,7 +102,7 @@ export default function MfaFlow({ onVerified }: { onVerified: () => void }) {
       return;
     }
     // The session is now aal2; the parent re-reads /admin/me and
-    // routes the caller into the panel. Login Activity (Phase C):
+    // routes the caller into the panel. Login Activity:
     // the verification moment is reported first, while this session
     // is the verified one — for an enrollment this same verify is
     // what completes the setup, so it is the one event either way.
@@ -111,8 +111,8 @@ export default function MfaFlow({ onVerified }: { onVerified: () => void }) {
   };
 
   // Signing out mid-flow is still an admin sign-out: report it
-  // before the token goes (Login Activity, Phase C), and drop any
-  // persisted screen-lock flag (Phase D) so the next sign-in in this
+  // before the token goes (Login Activity), and drop any
+  // persisted screen-lock flag so the next sign-in in this
   // tab does not inherit it.
   const handleSignOut = async () => {
     await reportAdminSessionEvent('logout');

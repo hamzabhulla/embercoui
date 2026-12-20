@@ -3,7 +3,7 @@ import type { OrderStatus, ReservationDTO } from '../repositories/types';
 export type ReservationStatus = ReservationDTO['status'];
 
 /**
- * Fulfilment state machines (production audit Fix 8 / M4).
+ * Fulfilment state machines.
  *
  * Until now the admin status endpoints accepted ANY status jump — a
  * delivered order could be dragged back to pending, a completed

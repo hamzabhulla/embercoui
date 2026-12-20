@@ -186,7 +186,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   };
 
   /**
-   * Re-check the cart against the live menu (audit-2, cart price
+   * Re-check the cart against the live menu (cart price
    * revalidation). Lines persist across sessions carrying add-time
    * price/name snapshots while the menu can change underneath them,
    * so an open drawer stating the stale total as fact would disagree
