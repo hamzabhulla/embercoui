@@ -1,5 +1,5 @@
--- Ember & Co. — migration 0014: owner-set reservation fee, charged
--- online at booking (Phase F of the access system).
+-- Ember & Co. migration 0014: owner-set reservation fee, charged
+-- online at booking.
 --
 -- restaurant_settings gains the owner's controls:
 --   reservation_fee_enabled boolean NOT NULL DEFAULT false

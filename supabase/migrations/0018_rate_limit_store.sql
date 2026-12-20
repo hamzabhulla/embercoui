@@ -1,5 +1,4 @@
--- Ember & Co. — migration 0018: shared rate-limit store
--- (Mega Audit #2, Medium OPS-M1).
+-- Ember & Co. migration 0018: shared rate-limit store.
 --
 -- Every rate limiter (express-rate-limit) used the library's default
 -- in-memory store. The app runs as Vercel serverless functions, so

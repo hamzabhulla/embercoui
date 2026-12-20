@@ -240,7 +240,7 @@ do $$ begin
 exception when duplicate_object then null;
 end $$;
 
--- ─── Privilege-escalation guard (audit fix) ──────────────────────────────────
+-- ─── Privilege-escalation guard ──────────────────────────────────
 -- RLS restricts rows, not columns: without this guard any signed-up customer
 -- could PATCH their own profile and set role='admin'. Column privilege revoke
 -- plus a trigger (defense in depth). NOTE: the revoke applies to ALL

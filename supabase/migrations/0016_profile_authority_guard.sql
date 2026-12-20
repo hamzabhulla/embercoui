@@ -1,5 +1,4 @@
--- Ember & Co. — migration 0016: profile authority-column guard
--- (final mega-audit blocker B1).
+-- Ember & Co. migration 0016: profile authority-column guard.
 --
 -- profiles.permissions (0012) and profiles.mfa_required (0013) are
 -- AUTHORITY columns: the backend trusts them on every admin request

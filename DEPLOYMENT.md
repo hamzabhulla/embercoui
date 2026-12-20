@@ -82,7 +82,7 @@ Follow `SUPABASE_SETUP.md` first (all eighteen migrations — or the one-paste `
 - Supabase provides daily backups on paid plans and **Point-in-Time Recovery (PITR)** on higher tiers (Project Settings → Database → Backups). Enable PITR before real customer data arrives.
 - The `menu-images` storage bucket is public-read; its contents are reproducible from the admin panel but should be included in any manual export routine. The `hero-portfolio-video` bucket holds the owner's hero video + mobile hero photo and is NOT reproducible from the admin panel — include it in manual exports too.
 
-## Security note — browser session storage (SEC-M1: accepted architecture, assessed 2026-10-23)
+## Security note: browser session storage
 
 **What is stored where, and why.** The browser Supabase client
 (`src/lib/supabase.ts`) is created with no auth options, so supabase-js uses
@@ -107,8 +107,7 @@ until it expires. This is a contingent architectural residual, not a live
 hole: there is presently no way for attacker JS to get onto the origin.
 
 **Why it is not exploitable today.** Three mitigations hold together, and
-all three were re-verified in the 2026-10-23 assessment (Mega Audit #2,
-SEC-M1): (1) the tree contains **zero HTML sinks** — no
+all three hold today: (1) the tree contains **zero HTML sinks**, no
 `dangerouslySetInnerHTML`, no `innerHTML` writes outside a test file, and
 the one runtime-injected script payload (the Restaurant JSON-LD) is assigned
 via `textContent`, so rendered content cannot become markup; (2) the served
@@ -120,22 +119,22 @@ beyond Stripe.js** (loaded via `loadStripe` only when a publishable key is
 configured) — there is no analytics or tag script at all; Google Fonts,
 OpenStreetMap tiles, Unsplash images and the Google Maps embed are passive
 resources or cross-origin frames, which cannot read this origin's storage.
-A full leak sweep in the same assessment (every `console.*`/log call, every
+A full leak sweep (every `console.*`/log call, every
 URL and redirect target, every user-facing error path, the chat and API
 request layers) found no place where a token, session object or
 Authorization header is logged, placed in a URL, or serialised into a
 request body: the Bearer token travels in the `Authorization` header only.
 
-**The accepted decision.** Migrating the session to httpOnly cookies (or any
+**Why this stays.** Migrating the session to httpOnly cookies (or any
 other storage rewrite) was deliberately **not** undertaken: it would replace
 the Supabase client + Bearer design across the whole app to defend against
-an attack that currently has no entry point. The residual above is accepted
-as the architecture's standing cost.
+an attack that currently has no entry point. The residual above is the
+architecture's standing cost.
 
-**Re-open triggers — this note must be revisited if any of these change:**
+**Revisit this note if any of these change:**
 adding any HTML sink (`dangerouslySetInnerHTML`, an `innerHTML` write, a new
 templating path that bypasses React escaping) — *adding a sink reopens this
-finding on its own*; relaxing the CSP (a new `script-src` host, or
+on its own*; relaxing the CSP (a new `script-src` host, or
 `'unsafe-inline'` / `'unsafe-eval'` in `script-src`); loading any new
 third-party script on the origin (analytics, chat widgets, tag managers);
 or changing token longevity in the Supabase dashboard (Auth → JWT expiry /
