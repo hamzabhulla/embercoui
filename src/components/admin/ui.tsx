@@ -105,7 +105,7 @@ export const chipDangerSolidBtn = 'inline-flex items-center px-3 h-[30px] rounde
  * first click only ARMS the confirmation, naming the item; nothing is
  * deleted until "Confirm delete" is clicked, and Cancel simply disarms.
  * Used for every irreversible admin delete so none of them fires on a
- * single click (audit-2 fix 6).
+ * single click.
  */
 export function DeleteButton({ name, onDelete, disabled = false }: { name: string; onDelete: () => void; disabled?: boolean }) {
   const [armed, setArmed] = useState(false);

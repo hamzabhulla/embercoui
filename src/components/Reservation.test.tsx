@@ -2,8 +2,8 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-// Phase F fee card step — the confirm OUTCOME matrix (final deep
-// audit L5). Stripe is stubbed at its module seams (the
+// Fee card step: the confirm outcome matrix. Stripe is
+// stubbed at its module seams (the
 // react-stripe-js hooks and the publishable-key module), the booking
 // API at its service seam, so the REAL Reservation section is driven
 // booking → fee step → Pay, with the confirm result as the variable:
@@ -79,7 +79,7 @@ beforeEach(() => {
 
 afterEach(cleanup);
 
-describe('Reservation party-size options (CF-M2)', () => {
+describe('Reservation party-size options', () => {
   it('the desktop guests select offers exactly 1..20', () => {
     render(<Reservation />);
     const select = document.getElementById('guests') as HTMLSelectElement;

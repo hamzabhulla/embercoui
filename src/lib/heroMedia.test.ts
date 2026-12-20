@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { HERO_FALLBACK_IMAGE, heroMediaUrl, heroMobileImageUrl, heroVideoUrl } from './heroMedia.ts';
 
-// Step 10 (OPS-M3): the hero media URLs are derived from the
+// The hero media URLs are derived from the
 // configured Supabase URL, not hard-coded to the demo project. The
 // literals below are the EXACT URLs Hero.tsx shipped with before
 // this step — with the live demo's project URL configured, the

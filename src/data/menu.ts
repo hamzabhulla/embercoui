@@ -5,7 +5,7 @@
  * There is deliberately no built-in item list here: an earlier version
  * shipped a hardcoded copy that was silently rendered whenever the API
  * failed or returned an empty list — selling stale dishes at stale
- * prices (audit H-1). Consumers get real data via useMenuItems() and
+ * prices. Consumers get real data via useMenuItems() and
  * must handle its loading / error / empty states honestly.
  */
 export interface MenuItem {
@@ -23,7 +23,7 @@ export interface MenuItem {
  * Category tabs/sidebar entries derived from the items themselves —
  * unique categories in first-seen (menu) order, 'All' first. Deriving
  * instead of hardcoding means a category created or renamed in the
- * admin panel appears on the site immediately (audit M-6).
+ * admin panel appears on the site immediately.
  */
 export function deriveCategories(items: MenuItem[]): string[] {
   const seen: string[] = [];

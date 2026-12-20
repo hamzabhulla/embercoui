@@ -57,8 +57,7 @@ async function prepareImageUpload(file: File): Promise<PreparedImage> {
   // Untouched ONLY when the file is already in an accepted format AND
   // small enough that its base64 form provably fits the caps above. The
   // old condition (!image/ || small) let ANY non-image file — and any
-  // oversized non-image — through untouched, bypassing every cap
-  // (audit fix 15).
+  // oversized non-image, through untouched, bypassing every cap.
   if (PASSTHROUGH_TYPES.includes(file.type) && file.size <= SAFE_UPLOAD_BYTES) {
     return { dataBase64: await blobToBase64(file), contentType: file.type, filename: file.name };
   }

@@ -3,10 +3,10 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-// Phase G — the Account page's Reservations tab, rendered. Auth,
+// The Account page's Reservations tab, rendered. Auth,
 // cart, currency and the API are stubbed at their module seams, so
 // what is pinned here is the tab's own behaviour: the booking card
-// (date/time/guests/status + the Phase F fee state), the customer's
+// (date/time/guests/status + the fee state), the customer's
 // change requests with their outcomes and the team's replies read
 // back, the request form's submit shape, the pending-request state
 // replacing the form, and the pre-0015 "call us" honesty note.

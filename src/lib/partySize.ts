@@ -5,7 +5,7 @@
  * selectors and the account change-request form all consume this
  * one value — they once disagreed (desktop 8, mobile 7) while the
  * server accepted 20, so parties the kitchen would happily seat
- * could not book at all (audit-2 CF-M2).
+ * could not book at all.
  *
  * The two builds cannot import one physical module (the backend
  * compiles with rootDir src/; this app includes only its own src/),

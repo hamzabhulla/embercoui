@@ -2,7 +2,7 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-// Phase C — the Security & Activity page, rendered. The admin API is
+// The Security & Activity page, rendered. The admin API is
 // stubbed at its module seam, so what is pinned here is the page's
 // own behaviour: the two tabs and their fetches, the honest
 // "Unverified report" badge on client-reported failures (and its
@@ -118,7 +118,7 @@ describe('AdminSecurity — Change History tab', () => {
   });
 });
 
-describe('AdminSecurity — Phase G reservation events (final deep audit M2)', () => {
+describe('AdminSecurity — reservation events', () => {
   const G_ROW = (id: string, action: string) => ({
     ...CHANGE_ROW,
     id,
@@ -182,7 +182,7 @@ describe('AdminSecurity — Phase G reservation events (final deep audit M2)', (
   });
 });
 
-describe('AdminSecurity — review moderation events (mega-audit High H1)', () => {
+describe('AdminSecurity — review moderation events', () => {
   const REVIEW_ROW = (id: string, action: string) => ({
     ...CHANGE_ROW,
     id,
@@ -252,7 +252,7 @@ describe('AdminSecurity — filters + export', () => {
   });
 });
 
-describe('AdminSecurity — payment-on-cancelled marker events (mega-audit M1)', () => {
+describe('AdminSecurity — payment-on-cancelled marker events', () => {
   const MARKER_ROW = (id: string, action: string, entityType: string) => ({
     ...CHANGE_ROW,
     id,

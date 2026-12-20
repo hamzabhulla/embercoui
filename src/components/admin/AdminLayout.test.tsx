@@ -4,7 +4,7 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ReactNode } from 'react';
 
-// Phase B — the admin guard + shell gating, rendered. The guard must
+// The admin guard + shell gating, rendered. The guard must
 // route signed-out visitors (and signed-in customers) to the
 // dedicated /admin/login; the shell must show an MFA-unsatisfied
 // caller ONLY the verification flow — no sidebar, no page — and the

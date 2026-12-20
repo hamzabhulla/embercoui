@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { maskPii } from './pii';
 
-// Phase D — the one masking treatment the locked orders board uses.
+// The one masking treatment the locked orders board uses.
 // Phone keeps only its last two digits; email and address are fully
 // masked with a fixed-length run so nothing (not even length) leaks;
 // a name keeps its first name and reduces the surname to an initial,

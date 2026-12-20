@@ -107,7 +107,7 @@ async function getJson<T>(path: string): Promise<T | null> {
 }
 
 /**
- * The live menu. Three outcomes, kept distinct (audit H-1):
+ * The live menu. Three outcomes, kept distinct:
  *  - an array (possibly EMPTY — the restaurant genuinely has no items
  *    available right now) when the API answered successfully;
  *  - null ONLY when the fetch failed (network error, non-2xx, bad body).

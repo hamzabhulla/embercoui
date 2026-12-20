@@ -3,7 +3,7 @@ import { act, cleanup, render, screen } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-// Mega-audit Area 2, M3 — TrackOrder, behaviourally. The order fetch
+// TrackOrder behaviour. The order fetch
 // is stubbed at the services/api seam and Supabase at the lib seam
 // (a recording fake channel), so what is pinned is the page's own
 // behaviour: the stepper reflecting the fetched status (including

@@ -14,7 +14,7 @@ import { friendlyMfaError } from '../../lib/mfa';
 import { ghostBtn, inputCls, labelCls, primaryBtn } from './ui';
 
 /**
- * The locked admin screen (Phase D). Renders INSTEAD of the whole
+ * The locked admin screen. Renders INSTEAD of the whole
  * shell — no sidebar, no other section, whatever URL was asked for —
  * with exactly two things on it:
  *
@@ -212,7 +212,7 @@ function UnlockPanel() {
     // MFA verification of this session — the same event the sign-in
     // flow reports for the same operation. (A password-only unlock
     // reports nothing: it is not a login, and no other event in the
-    // Phase C vocabulary describes it.)
+    // The Change History wording describes it.)
     void reportAdminSessionEvent('mfa_verified');
     finish();
   };

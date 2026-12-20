@@ -4,7 +4,7 @@ import { Link, MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ReactNode } from 'react';
 
-// Phase D — the monitoring screen lock, rendered. Auth, the /me
+// The monitoring screen lock, rendered. Auth, the /me
 // permission seam, the admin API, the sign-in service and the
 // Supabase MFA API are stubbed at their module seams; the lock
 // context, the locked view and the real orders board run for real.
@@ -60,7 +60,7 @@ import {
 
 const LOCK_KEY = 'ember-admin-screen-lock';
 // The persisted record names the account that set the lock; a cold
-// mount honours it only for that account (Phase D audit M1).
+// mount honours it only for that account.
 const lockRecord = (userId: string) => JSON.stringify({ userId });
 const USER = { id: 'admin-1', email: 'owner@example.com' };
 // A Google-only account (the owner's shape): the session user

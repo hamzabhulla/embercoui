@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { dietaryTagMatches, itemMatchesDietaryFilter, normalizeDietaryTag } from './dietaryTags';
 
-// Mega-audit Area 2, M1 — the spellings matrix. The admin placeholder
+// Dietary-tag spellings. The admin placeholder
 // used to teach "Gluten-Free" (hyphen) while the /menu filter is
 // "Gluten Free" (space): a tag typed exactly as taught never matched.
 // Every reasonable spelling of the same tag must now match, and a

@@ -15,7 +15,7 @@ import type { PublicSettings, SiteLocations } from '../services/api.ts';
  * Footer.tsx, Contact.tsx and Reservation.tsx resolve the public
  * settings the same way, and the hours derivation reuses the consumers'
  * own openingHoursLines. The consumers are deliberately NOT refactored
- * to use this helper (they were audited as-is); if a consumer's chain
+ * to use this helper (they were checked as they are); if a consumer's chain
  * ever changes, this mirror must change with it.
  *
  * The profile source is whatever the caller passes — AdminSettings

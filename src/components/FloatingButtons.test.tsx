@@ -2,8 +2,8 @@
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-// Mega-audit Area 2, M3 — the FloatingButtons chat widget,
-// behaviourally. The REAL widget runs against the REAL CartProvider;
+// FloatingButtons chat widget behaviour. The real widget runs
+// against the real CartProvider;
 // the API service is stubbed at its module seam. What is pinned:
 //  - a chat response carrying cart actions applies them to the real
 //    cart through the live menu (right dish, right quantity), with
@@ -174,7 +174,7 @@ describe('FloatingButtons — chat cart actions', () => {
   });
 });
 
-describe('FloatingButtons — chat booking fee payment (Step 10, M3)', () => {
+describe('FloatingButtons — chat booking fee payment', () => {
   const FEE_PAYMENT = { clientSecret: 'pi_res_secret_test', paymentIntentId: 'pi_res', amount: 5, currency: 'USD' };
   const feeBookingResponse = () => ({
     ok: true, status: 200, error: null,

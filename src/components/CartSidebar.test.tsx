@@ -3,7 +3,7 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-// Mega-audit Area 2, M2 — drawer feedback at the per-line cap.
+// Drawer feedback at the per-line cap.
 // Rendered with the REAL CartProvider (the line is seeded through
 // localStorage hydration, exactly as a returning customer's cart
 // loads) so the stepper's disabled state and the cap note are pinned
@@ -70,7 +70,7 @@ describe('CartSidebar — quantity cap feedback', () => {
   });
 });
 
-// Mega-audit Area 2, M3 — the drawer's money behaviour. The REAL
+// The drawer's money behaviour. The REAL
 // provider + drawer are driven together (a probe captures the store
 // handle): the drawer must state subtotal / discount / total that
 // agree with the store's math after every mutation — coupon applied

@@ -14,7 +14,7 @@ export interface MenuItemsState {
 }
 
 /**
- * The site's menu, straight from the API — and nothing else (audit H-1).
+ * The site's menu, straight from the API, and nothing else.
  * An earlier version initialised state with a hardcoded copy of the menu
  * and kept it whenever the API failed or returned an empty list, so the
  * site silently sold stale dishes at stale prices and an admin could

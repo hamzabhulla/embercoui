@@ -11,7 +11,7 @@ import { GoogleIcon } from '../../components/auth/GoogleButton';
 import { ghostBtn, inputCls, labelCls, primaryBtn } from '../../components/admin/ui';
 
 /**
- * The dedicated admin sign-in (Phase B) — replaces the old redirect
+ * The dedicated admin sign-in, replaces the old redirect
  * shim that bounced admins into the customer auth screens. Sign-in
  * ONLY (accounts are created on the main website / by the owner;
  * there is deliberately no sign-up here), in the admin design system.
@@ -72,7 +72,7 @@ export default function AdminLogin() {
   const [me, setMe] = useState<AdminMe | null>(null);
   const [meError, setMeError] = useState('');
   const [meTick, setMeTick] = useState(0);
-  // Login Activity (Phase C): set only when THIS page performed the
+  // Login Activity: set only when THIS page performed the
   // password sign-in — a returning admin who lands here with a live
   // session did not just sign in, and must not be logged as one.
   const signedInHere = useRef(false);

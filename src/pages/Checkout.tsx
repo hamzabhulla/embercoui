@@ -62,7 +62,7 @@ function CardPaymentForm({ orderId, onPaid }: { orderId: string; onPaid: (id: st
       return;
     }
     // Every confirm outcome is handled explicitly — no silent
-    // fall-through (Mega Audit #2, CF-M1), mirroring the reservation
+    // fall-through, mirroring the reservation
     // fee form (ReservationFeePayment.tsx, FeePaymentForm), the
     // behaviour standard for this defect class.
     switch (paymentIntent?.status) {
@@ -117,7 +117,7 @@ export default function Checkout() {
   const [notes, setNotes] = useState('');
   // When Stripe is not configured on this deployment (no publishable
   // key), card payment cannot work — so it is not the default and not
-  // selectable (audit H-6): default to cash and disable the card option
+  // selectable: default to cash and disable the card option
   // with an honest note, instead of creating an order that then fails
   // at the payment step. When Stripe IS configured, card stays the
   // default exactly as before.
@@ -239,7 +239,7 @@ export default function Checkout() {
       return;
     }
     const order = res.data.order;
-    // Minimal replay (audit-2 fix 8): this attempt's key already
+    // Minimal replay: this attempt's key already
     // created an order, but the stored order isn't ours to display
     // in full (e.g. the session changed between attempts) — the API
     // returns only its id. The order EXISTS, so the honest outcome

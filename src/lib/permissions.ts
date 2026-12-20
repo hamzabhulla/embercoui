@@ -1,5 +1,5 @@
 /**
- * Admin section permissions (Phase A) — the client mirror of the
+ * Admin section permissions, the client mirror of the
  * backend model in backend/src/lib/permissions.ts. The backend resolves
  * and enforces the effective map on every request (GET /admin/me hands
  * it to the shell); this module only shapes UI: which nav items and

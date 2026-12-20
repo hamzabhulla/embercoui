@@ -3,7 +3,7 @@ import { cleanup, render } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { MemoryRouter } from 'react-router-dom';
 
-// Step 10 (OPS-M3): Hero renders its media from the Supabase URL the
+// Hero renders its media from the Supabase URL the
 // app is configured with (lib/supabase.ts) instead of a hard-coded
 // demo project ref. Each test stubs VITE_SUPABASE_URL in the env and
 // re-imports Hero fresh (resetModules) so the REAL lib/supabase.ts

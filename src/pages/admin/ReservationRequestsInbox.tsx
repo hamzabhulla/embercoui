@@ -5,7 +5,7 @@ import {
   chipBtn, chipDangerBtn, chipGhostBtn, inputCls, labelCls,
 } from '../../components/admin/ui';
 
-// Phase G — the Reservations page's change-request inbox. Customers
+// The Reservations page's change-request inbox. Customers
 // ask for a different date / time / party size (and/or leave a note)
 // from their account; whoever holds Reservations at manage level
 // closes each request exactly once:

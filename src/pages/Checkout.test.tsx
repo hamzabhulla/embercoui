@@ -3,7 +3,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter, Route, Routes, useParams } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-// Mega-audit Area 2, M3 — Checkout, behaviourally. The REAL page is
+// Checkout page behaviour. The real page is
 // driven with the REAL CartProvider (cart seeded through localStorage
 // hydration, exactly as a returning customer's cart loads); the API,
 // Stripe.js/Elements, currency and auth are stubbed at the same module
@@ -252,8 +252,8 @@ describe('Checkout — card path (provider configured)', () => {
   });
 });
 
-describe('Checkout — card confirm outcomes (CF-M1)', () => {
-  // Mega Audit #2, CF-M1: a confirmPayment that returns NO Stripe
+describe('Checkout — card confirm outcomes', () => {
+  // A confirmPayment that returns NO Stripe
   // error but a non-completed PaymentIntent status used to fall
   // through silently — spinner stopped, form unchanged, the customer
   // never told the payment did not happen. Every status now lands on

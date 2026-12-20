@@ -15,7 +15,7 @@ const NOT_AVAILABLE = 'Accounts are not available at the moment — please check
 function friendly(error: { message: string }): string {
   const msg = error.message || '';
   // OAuth provider problems (e.g. Google not enabled in the Supabase
-  // dashboard yet) must never surface Supabase's raw wording (audit H-8).
+  // dashboard yet) must never surface Supabase's raw wording.
   if (/unsupported provider|provider is not enabled|provider not (found|enabled|configured)/i.test(msg)) {
     return "Google sign-in isn't available yet — please use email and password for now.";
   }
@@ -63,7 +63,7 @@ export async function signOut(): Promise<void> {
   // Every sign-out surface — the admin shell, the unlock panel, the
   // MFA flow, the admin login page, the customer Account page —
   // funnels through this one function (via AuthContext), so the
-  // persisted admin screen lock (Phase D) is dropped HERE, by
+  // persisted admin screen lock is dropped HERE, by
   // construction: whatever account signs in next in this tab can
   // never inherit a lock the previous session left behind. A planted
   // Google unlock intent dies the same death: it was proof for THIS

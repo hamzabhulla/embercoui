@@ -35,7 +35,7 @@ export default function AdminMarketing() {
     e.preventDefault(); setError(''); setNotice('');
     // Percent means a share of the bill — over 100% is meaningless and
     // the server rejects it; catch it here with a clear message instead
-    // of a failed round-trip (audit fix 15).
+    // of a failed round-trip.
     if (form.type === 'percent' && form.value > 100) { setError('Percent coupons can be at most 100%.'); return; }
     try {
       await adminSend('POST', '/api/v1/admin/coupons', {

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { GUEST_COUNT_OPTIONS, MAX_PARTY_SIZE } from './partySize.ts';
 
-// CF-M2 pin: the frontend's party-size cap must equal the backend
+// Party-size cap: the frontend's party-size cap must equal the backend
 // schema's (backend/src/lib/partySize.ts, pinned to the same value
 // by its own suite). The two builds cannot share one module, so
 // this pin is what keeps the copies from drifting apart again.

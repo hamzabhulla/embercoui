@@ -12,7 +12,7 @@ import {
 } from '../../lib/screenLock';
 
 /**
- * The admin screen lock (Phase D) — a screen-privacy lock for a
+ * The admin screen lock, a screen-privacy lock for a
  * signed-in session, and nothing more. The orders board runs on a
  * shared screen for hours; after 15 minutes without activity the
  * shell locks: the live board stays up with customer PII masked and

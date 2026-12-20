@@ -48,10 +48,10 @@ export default function AdminReviews() {
   };
   // Headline stats describe what visitors actually see on the website, so
   // they are computed from APPROVED reviews only — pending reviews awaiting
-  // moderation must not drag the public average around (audit fix 15). They
+  // moderation must not drag the public average around. They
   // come from the server, aggregated over the COMPLETE set: deriving them
   // from the loaded page would silently misreport the public average once
-  // reviews exceed one page (audit-2 fix 6).
+  // reviews exceed one page.
   const approvedCount = stats?.approvedCount ?? 0;
   const avg = stats?.averageRating ?? 0;
   const dist = [5, 4, 3, 2, 1].map((star) => ({ star, count: stats?.distribution[String(star)] ?? 0 }));
