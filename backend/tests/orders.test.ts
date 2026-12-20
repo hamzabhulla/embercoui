@@ -214,7 +214,7 @@ describe('POST /coupons/validate', () => {
   });
 });
 
-describe('phase 3 audit additions', () => {
+describe('order validation additions', () => {
   it('rejects out-of-range quantities', async () => {
     for (const quantity of [0, 51, 1.5, -1]) {
       const res = await createOrder({ items: [{ menuItemId: 1, quantity }] });

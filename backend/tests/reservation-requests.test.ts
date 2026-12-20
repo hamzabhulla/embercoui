@@ -4,7 +4,7 @@ import { createApp } from '../src/app';
 import type { ReservationDTO } from '../src/repositories/types';
 import { FakeRepository, dateFromToday, fakeVerifyToken, testEnv } from './fakeRepository';
 
-// Phase G — customer "Your Reservations" + change requests, over the
+// Customer "Your Reservations" + change requests, over the
 // fake repository: the visibility rule (account-linked OR guest-email
 // match, enforced server-side), request creation (validation, the
 // one-pending guard, ownership with no existence leak), the admin
@@ -84,7 +84,7 @@ describe('account reservations — visibility', () => {
       .toEqual(['upcoming-sooner', 'upcoming-later', 'past-recent', 'past-older']);
   });
 
-  it('carries the Phase F fee state when the booking has one', async () => {
+  it('carries the fee state when the booking has one', async () => {
     seedReservation({ userId: 'user-1', name: 'Fee Booking', feeAmount: 15, feeCurrency: 'USD', feePaymentStatus: 'paid' });
     const { reservations } = await myReservations(asUser);
     const fee = reservations.find((r) => r.name === 'Fee Booking');
@@ -180,7 +180,7 @@ describe('change requests — creation', () => {
 
   it('refuses a request on a cancelled or completed reservation (409) and persists nothing', async () => {
     // The account page only offers the form on pending/confirmed
-    // bookings; the API mirrors it (final deep audit L1).
+    // bookings; the API mirrors it.
     const cancelled = seedReservation({ userId: 'user-1', status: 'cancelled' });
     const completed = seedReservation({ userId: 'user-1', status: 'completed' });
     const createdBefore = repo.auditEvents.filter((e) => e.action === 'reservation_request.created').length;

@@ -7,7 +7,7 @@ import type { Repository } from '../repositories/types';
 import { createRateLimitStore, type RateLimitBackend } from '../lib/rateLimitStore';
 
 /**
- * Failed admin sign-in reports (Phase C — Login Activity).
+ * Failed admin sign-in reports (Login Activity).
  *
  * A failed password never reaches this backend: the password check
  * happens inside Supabase Auth, so a wrong password dies there. The
@@ -35,7 +35,7 @@ export function authEventsRouter(deps: { repo: Repository | null; rateLimitBacke
   const router = Router();
   // Built per router (not module-level): the limiter's store belongs
   // to the app instance, so separate apps never share a budget —
-  // unless they share the OPS-M1 backend, which is the point of it.
+  // unless they share the shared rate-limit backend.
   const loginFailedLimiter = rateLimit({
     windowMs: 10 * 60 * 1000,
     limit: 5,

@@ -5,7 +5,7 @@
  * in routes/account.ts, the admin create/edit schemas in
  * routes/admin.ts), so no surface can drift to its own cap again —
  * the desktop form once stopped at 8 and the mobile form at 7 while
- * the server happily accepted 20 (audit-2 CF-M2).
+ * the server happily accepted 20.
  *
  * The frontend carries a mirror of this constant
  * (src/lib/partySize.ts) because the two builds cannot import one

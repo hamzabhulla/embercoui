@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-// Phase C — the REAL Supabase repository's Security & Activity read
+// The REAL Supabase repository's Security & Activity read
 // (listAuditEvents), pinned against the shared PostgREST miniature
 // (./stubSupabase): filter translation (the category as LIKE / NOT
 // LIKE on the action prefix, the action prefix match with wildcards

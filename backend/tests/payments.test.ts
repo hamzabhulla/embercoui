@@ -4,7 +4,7 @@ import { createApp } from '../src/app';
 import { FakeRepository, fakeVerifyToken, testEnv } from './fakeRepository';
 import { FakeStripeService } from './fakeStripe';
 
-// Payment state-machine hardening (production audit, Fix 2):
+// Payment state-machine hardening:
 //  - webhook transitions are guarded ('paid' is terminal; 'failed' only
 //    from unpaid/pending) so out-of-order Stripe events can't corrupt an
 //    order's payment state;
@@ -323,7 +323,7 @@ describe('create-intent when the intent store is refused (state moved mid-reques
   });
 });
 
-describe('webhook — payment arriving on a cancelled order (mega-audit M1)', () => {
+describe('webhook — payment arriving on a cancelled order', () => {
   const markersFor = (orderId: string) =>
     repo.auditEvents.filter((e) => e.action === 'order.payment_on_cancelled' && e.entityId === orderId);
 
@@ -332,7 +332,7 @@ describe('webhook — payment arriving on a cancelled order (mega-audit M1)', ()
     const intent = await createIntent(order.id);
     expect(intent.status).toBe(200);
     // The admin cancels the (still unpaid) order AFTER the intent was
-    // minted — the exact sequence the audit describes. The customer
+    // minted, the exact sequence. The customer
     // can still complete the already-issued PaymentElement session.
     await repo.updateOrderStatus(order.id, 'pending', 'cancelled');
     return { order, pi: intent.body.paymentIntentId as string };

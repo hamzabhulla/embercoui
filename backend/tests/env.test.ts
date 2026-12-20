@@ -17,7 +17,7 @@ describe('loadEnv', () => {
     const env = loadEnv({ SUPABASE_URL: 'https://x.supabase.co', SUPABASE_SERVICE_ROLE_KEY: 'k' });
     expect(env.supabaseConfigured).toBe(true);
   });
-  it('stripeConfigured requires BOTH the secret key and the webhook secret (mega-audit M2)', () => {
+  it('stripeConfigured requires BOTH the secret key and the webhook secret', () => {
     // Both present → configured; either alone → NOT configured, because
     // a charge minted with only the key could never be confirmed (the
     // webhook 503s on verification without its secret).

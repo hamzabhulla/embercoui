@@ -6,21 +6,21 @@ import { FakeStripeService } from './fakeStripe';
 import { FakeStorageService } from './fakeStorage';
 import { FakeAuthAdminService } from './fakeAuthAdmin';
 
-// Phase E — the definitive access-control matrix + cross-phase pins.
+// The access-control matrix.
 //
-// Everything before this file pinned the access system feature by
-// feature (Phase A: resolution + enforcement, B: the MFA gate,
-// C: audit hooks, D: the screen lock). This suite is the systematic
-// sweep: roles × sections × routes, generated from the HAND-WRITTEN
+// Other suites cover the access system feature by feature
+// (resolution and enforcement, the MFA gate, audit hooks, the
+// screen lock). This suite is the systematic sweep: roles,
+// sections and routes, generated from the hand-written
 // expectation table below.
 //
 // The expectations are deliberately NOT imported from
 // lib/permissions (no BUILT_IN_DEFAULTS, no resolvePermissions): a
 // matrix generated from the production defaults would be a tautology
 // that passes even if the defaults themselves were wrong. The table
-// below is the plan as approved (mirrored in the header comment of
-// lib/permissions.ts); if production drifts from it, THIS file goes
-// red — that is its entire job.
+// below is written by hand (mirrored in the header comment of
+// lib/permissions.ts); if production drifts from it, this file
+// goes red. That is its entire job.
 //
 // Default world = the fake's PRE-0013 state (MFA enforcement off), so
 // the section matrix judges section gates alone; the MFA cells at
@@ -36,14 +36,14 @@ const SECTIONS: Section[] = [
   'newsletter', 'coupons', 'finance', 'staff', 'settings', 'security',
 ];
 
-// THE EXPECTATION TABLE — hand-written from the approved plan.
+// Expectation table, hand-written.
 // Owner: manage on everything, unconditionally.
 // Manager: runs the floor (orders/reservations/menu/reviews manage;
 // dashboard/customers/newsletter/coupons view; finance/staff/
 // settings/security closed).
-// Staff: mirrors the pre-Phase-A route gates (dashboard/orders/
-// reservations/menu/reviews manage — menu+reviews 'manage' carries
-// the owner-accepted delete widening; coupons view; the rest closed).
+// Staff: mirrors the old route gates (dashboard/orders/
+// reservations/menu/reviews manage, with delete allowed on menu
+// and reviews; coupons view; the rest closed).
 // Customer: no admin access at all (the router itself refuses).
 const EXPECTED: Record<'admin' | 'manager' | 'staff' | 'customer', Record<Section, Level>> = {
   admin: {
@@ -115,10 +115,10 @@ type Probe = (ctx: Ctx) => Promise<number>;
 
 const get = (path: string): Probe => async ({ app, token }) => (await as(request(app).get(path), token)).status;
 
-// The route inventory (Phase A audit's verified mapping; Phase B/C
-// added the owner-only MFA endpoints — covered separately below —
-// and the security reads). One+ read and, where the section has any,
-// every mutation route, each with its success status.
+// The route inventory: one or more reads and, where the section
+// has any, every mutation route, each with its success status.
+// The owner-only MFA endpoints and the security reads are
+// covered separately below.
 const PNG = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]).toString('base64');
 const PROBES: Record<Section, { reads: Probe[]; mutations: { name: string; ok: number; run: Probe }[] }> = {
   dashboard: { reads: [get('/api/v1/admin/dashboard')], mutations: [] },
@@ -294,7 +294,7 @@ describe('override matrix — staff', () => {
     expect((await as(request(app).get('/api/v1/admin/orders'), STAFF)).status).toBe(403);
   });
 
-  it('DOWNGRADE to view — the Phase A L3 pin: EVERY mutation route 403s while reads stay 200', async () => {
+  it('DOWNGRADE to view — every mutation route 403s while reads stay 200', async () => {
     const { repo, app } = setup();
     const fx = await seedFx(repo);
     await as(request(app).put('/api/v1/admin/staff/staff-1/permissions')
@@ -306,8 +306,8 @@ describe('override matrix — staff', () => {
       }), ADMIN);
     const ctx: Ctx = { app, token: STAFF, fx };
     // Every section that HAS a mutation route: read passes, every
-    // single mutation is refused. (Before Phase E this denial was
-    // verified manually by the Phase A auditor but never pinned.)
+    // single mutation is refused. (Before this was covered, the denial was
+    // only checked by hand, never pinned by a test.)
     for (const section of ['orders', 'menu', 'reservations', 'reviews', 'coupons', 'settings'] as const) {
       for (const read of PROBES[section].reads) {
         expect(await read(ctx), `view-only staff read ${section}`).toBe(200);

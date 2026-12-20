@@ -2,7 +2,7 @@ import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { MemoryStore, type ClientRateLimitInfo, type Options, type Store } from 'express-rate-limit';
 
 /**
- * Shared rate-limit store (Mega Audit #2, Medium OPS-M1).
+ * Shared rate-limit store.
  *
  * Every limiter used to run on express-rate-limit's default in-memory
  * store. On Vercel each function instance keeps its OWN counters and
@@ -40,7 +40,7 @@ import { MemoryStore, type ClientRateLimitInfo, type Options, type Store } from 
  * Degradation is logged, throttled (first failure, then at most one
  * line a minute, plus one line on recovery) — never per request.
  *
- * ── FAILURE COOLDOWN (audit correction) ──
+ * ── FAILURE COOLDOWN ──
  * Without a circuit breaker, a SLOW (not dead) backend taxed every
  * request with the full RPC race timeout, forever, for the whole
  * slowdown (+2 s on global-only routes, +4 s on stacked ones). So

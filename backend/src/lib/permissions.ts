@@ -7,7 +7,7 @@ import type {
 } from '../repositories/types';
 
 /**
- * Owner-controlled section permissions (Phase A of the access system).
+ * Owner-controlled section permissions.
  *
  * The admin panel is twelve sections; for each one a person holds
  * 'none' | 'view' | 'manage'. Effective permissions resolve per request,
@@ -57,11 +57,11 @@ export const NO_PERMISSIONS: PermissionMap = fullMap('none', {});
  * fall-through when no role_permissions row exists, and as the seed
  * values migration 0012 inserts.
  *
- * Manager (per the approved plan): runs the floor — orders, reservations,
+ * Manager: runs the floor, with orders, reservations,
  * menu and reviews at manage; dashboard, customers, newsletter and
  * coupons visible; finance, staff, settings and security closed.
  *
- * Staff mirrors today's ACTUAL gates in the pre-Phase-A routes
+ * Staff mirrors the gates the old routes actually had
  * (adminRouter's router-wide admin+staff grant plus its per-route
  * admin-only exceptions):
  *   - dashboard/orders/reservations: staff had full read + mutate access
@@ -75,7 +75,7 @@ export const NO_PERMISSIONS: PermissionMap = fullMap('none', {});
  *     → 'manage', with the same documented widening for DELETE.
  *   - coupons: staff could read the list but not create/edit/delete → view.
  *   - customers/newsletter/finance/staff/settings: admin-only today → none.
- *   - security: does not exist yet (Phase C) → none for everyone but owner.
+ *   - security: does not exist yet → none for everyone but owner.
  */
 export const BUILT_IN_DEFAULTS: Record<'manager' | 'staff', PermissionMap> = {
   manager: fullMap('none', {

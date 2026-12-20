@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-// Phase B — the REAL Supabase repository's mfa_required surface,
+// The REAL Supabase repository's mfa_required surface,
 // pinned against the shared PostgREST miniature (./stubSupabase),
 // above all the PRE-0013 behaviour: until the owner runs migration
 // 0013 the profiles table has no mfa_required column, profiles are

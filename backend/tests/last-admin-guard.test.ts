@@ -4,7 +4,7 @@ import { createApp } from '../src/app';
 import { FakeRepository, fakeVerifyToken, testEnv } from './fakeRepository';
 import { FakeStorageService } from './fakeStorage';
 
-// Audit fix 15 — the last-admin guard on PATCH /admin/staff/:id/role.
+// The last-admin guard on PATCH /admin/staff/:id/role.
 // (admin-fixes.test.ts covers the same rule inside a broader suite; this
 // file pins the four cases on their own, each against a fresh repo.)
 const setup = () => {

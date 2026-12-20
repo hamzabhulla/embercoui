@@ -9,7 +9,7 @@ const storage = new FakeStorageService();
 const app = createApp({ env: testEnv(), repo, verifyToken: fakeVerifyToken, storage });
 const as = (r: request.Test, token: string) => r.set('Authorization', `Bearer ${token}`);
 
-describe('phase 4 audit fixes', () => {
+describe('admin list fixes', () => {
   it('staff list contains everyone with email + createdAt (promotion is possible)', async () => {
     const res = await as(request(app).get('/api/v1/admin/staff'), 'token-admin');
     expect(res.status).toBe(200);
@@ -51,7 +51,8 @@ describe('phase 4 audit fixes', () => {
   });
 
   it('upload: a ~800 KB image succeeds; a >5 MB file is refused by the body limit', async () => {
-    // Buffers carry a real PNG signature — Fix 11 sniffs content, so a
+    // Buffers carry a real PNG signature: uploads are checked by
+    // content, so a
     // fixture declared image/png must actually look like one.
     const pngOf = (size: number) => {
       const b = Buffer.alloc(size, 7);
@@ -60,7 +61,7 @@ describe('phase 4 audit fixes', () => {
     };
     const ok = await as(request(app).post('/api/v1/admin/menu/upload').send({ filename: 'big.png', contentType: 'image/png', dataBase64: pngOf(800 * 1024) }), 'token-admin');
     expect(ok.status).toBe(201);
-    // A 5 MB file is a ~7 MB base64 body: Fix 11 caps the upload parser
+    // A 5 MB file is a ~7 MB base64 body: the upload parser is capped
     // at 4.4 MB (below the platform's 4.5 MB cap), so the refusal is now
     // the API's own 413 before decoding. The storage-level 5 MB rule
     // itself is unit-tested in settings-integrity.test.ts.
@@ -88,7 +89,7 @@ describe('phase 4 audit fixes', () => {
   });
 });
 
-describe('coupon PATCH merged cap (re-audit fix)', () => {
+describe('coupon PATCH merged cap', () => {
   it('rejects value-only and type-switch patches that exceed 100% percent', async () => {
     // cpn-1 = WELCOME10 (percent 10) in FakeRepository seeds
     const list = await as(request(app).get('/api/v1/admin/coupons'), 'token-admin');

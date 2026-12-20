@@ -10,7 +10,7 @@ import {
 } from '../src/lib/rateLimitStore';
 import { FakeRepository, fakeVerifyToken, testEnv } from './fakeRepository';
 
-// OPS-M1 — the shared rate-limit store. The fake backend below is a
+// The shared rate-limit store. The fake backend below is a
 // faithful miniature of migration 0018's rate_limit_hit: one map
 // standing in for the shared table, fixed windows, a hit rolls the
 // window (count → 1, fresh expiry) when the stored one has expired
@@ -87,7 +87,7 @@ const chat = (app: ReturnType<typeof createApp>) => request(app).post('/api/v1/c
 const initStore = (store: SupabaseRateLimitStore, windowMs: number) =>
   store.init({ windowMs } as unknown as Options);
 
-describe('OPS-M1 shared rate-limit store — cross-instance agreement', () => {
+describe('Shared rate-limit store — cross-instance agreement', () => {
   it('(a) hits through instance A count against instance B; the combined (limit+1)th request is 429 with the usual shape', async () => {
     const backend = new FakeRateLimitBackend();
     const appA = chatApp(backend);
@@ -122,7 +122,7 @@ describe('OPS-M1 shared rate-limit store — cross-instance agreement', () => {
   });
 });
 
-describe('OPS-M1 shared rate-limit store — window semantics', () => {
+describe('Shared rate-limit store — window semantics', () => {
   it('(b) window expiry resets the budget', async () => {
     const backend = new FakeRateLimitBackend();
     const store = new SupabaseRateLimitStore({ prefix: 'chat:', backend });
@@ -137,7 +137,7 @@ describe('OPS-M1 shared rate-limit store — window semantics', () => {
   });
 });
 
-describe('OPS-M1 degradation contract — store error falls back, never fails closed', () => {
+describe('Degradation contract — store error falls back, never fails closed', () => {
   it('(c) a failing backend (pre-0018: function missing) still serves requests; the in-memory fallback enforces per-instance, with no 500s and no lockout below the limit', async () => {
     const noise = vi.spyOn(console, 'error').mockImplementation(() => undefined);
     try {
@@ -185,7 +185,7 @@ describe('OPS-M1 degradation contract — store error falls back, never fails cl
     const noise = vi.spyOn(console, 'error').mockImplementation(() => undefined);
     try {
       const backend = new FakeRateLimitBackend();
-      // AUDIT CORRECTION adjustment (disclosed): the failure cooldown
+      // Failure cooldown:
       // (default 30 s) now legitimately delays recovery probing, so
       // this test injects a 0 ms cooldown — its intent (shared
       // counting resumes without a restart once the backend answers)
@@ -206,7 +206,7 @@ describe('OPS-M1 degradation contract — store error falls back, never fails cl
   });
 });
 
-describe('OPS-M1 store — express-rate-limit 7.x Store interface contract', () => {
+describe('Store — express-rate-limit 7.x Store interface contract', () => {
   it('(e) increment returns { totalHits, resetTime: Date }; get / decrement / resetKey behave', async () => {
     const backend = new FakeRateLimitBackend();
     const store = new SupabaseRateLimitStore({ prefix: 'chat:', backend });
@@ -257,7 +257,7 @@ describe('OPS-M1 store — express-rate-limit 7.x Store interface contract', () 
   });
 });
 
-describe('OPS-M1 audit correction — failure cooldown (circuit breaker)', () => {
+describe('Failure cooldown (circuit breaker)', () => {
   const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
   it('(f1) hanging backend: the first request pays the race timeout; requests inside the cooldown are served by the fallback with NO further backend attempt', async () => {
@@ -367,7 +367,7 @@ describe('OPS-M1 audit correction — failure cooldown (circuit breaker)', () =>
   });
 });
 
-describe('OPS-M1 audit correction — malformed shared replies degrade to the fallback', () => {
+describe('Malformed shared replies degrade to the fallback', () => {
   const future = () => new Date(Date.now() + 60_000);
   const shapes: Array<[string, () => unknown]> = [
     ['totalHits is 0', () => ({ totalHits: 0, resetTime: future() })],

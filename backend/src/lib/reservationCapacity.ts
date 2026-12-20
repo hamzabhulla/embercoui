@@ -3,8 +3,8 @@ import type { ReservationDTO } from '../repositories/types';
 
 /**
  * Reservation slot capacity — the server-side enforcement of the rule
- * the admin day board has always DISPLAYED (Mega Audit #2, BE-M1:
- * the board computed capacity for show while every creation path
+ * the admin day board has always displayed: the board
+ * computed capacity for show while every creation path
  * inserted unconditionally, so a 40-guest slot happily held 60).
  *
  * THE counting predicate — mirrored exactly, never re-derived:

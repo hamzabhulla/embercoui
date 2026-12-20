@@ -105,7 +105,7 @@ export interface ReviewDTO {
 export type UserRole = 'customer' | 'admin' | 'staff' | 'manager';
 
 /**
- * Section permissions (Phase A; the full model lives in
+ * Section permissions (the full model lives in
  * lib/permissions.ts). Twelve admin sections, three levels each.
  */
 export type SectionKey =
@@ -134,7 +134,7 @@ export interface AuditEventInput {
   userAgent: string | null;
 }
 
-/** One audit_events row as read back for the Security & Activity API (Phase C). */
+/** One audit_events row as read back for the Security & Activity API. */
 export interface AuditEventDTO {
   id: string;
   createdAt: string;
@@ -209,7 +209,7 @@ export interface NewsletterSubscriberDTO {
 }
 
 /**
- * Paging for the admin list methods (audit Fix 9). PostgREST silently
+ * Paging for the admin list methods. PostgREST silently
  * caps every response at 1000 rows, so list methods take an optional
  * page: WITH a page they return one slice plus the exact total; WITHOUT
  * one they return the COMPLETE list (fetching every page internally) —
@@ -280,7 +280,7 @@ export interface ReservationDTO extends Omit<ReservationInput, 'email' | 'fee'> 
 }
 
 /**
- * Optional filters for the paged admin reservations list (audit-2 fix 3):
+ * Optional filters for the paged admin reservations list:
  * `date` pins the list to one calendar day (YYYY-MM-DD) so the day board
  * can page through that date's COMPLETE set instead of deriving board
  * numbers from the newest-100 window; `status` lets stat chips read an
@@ -293,7 +293,7 @@ export interface ReservationListFilter {
 
 /**
  * A customer's request to change one of their reservations
- * (migration 0015, Phase G). Every part of the proposal is optional —
+ * (migration 0015). Every part of the proposal is optional,
  * a request may be a bare message — and the row is born 'pending'.
  * The handling admin closes it exactly once: 'approved' (only ever
  * as part of saving the reservation edit it asked for), 'declined'
@@ -469,7 +469,7 @@ export interface Repository {
    * 'paid' may be set from pending/failed and is terminal; 'failed'
    * may be set from pending only (a late failure never un-pays a
    * booking). 'paid' additionally requires the booking NOT be
-   * cancelled (mega-audit M1 analogue, same guarded statement).
+   * cancelled (same guarded statement).
    * Return the reservation, or null when no reservation
    * references the intent (a foreign intent — the webhook acks and
    * leaves everything untouched).
@@ -512,7 +512,7 @@ export interface Repository {
   /**
    * Payment-state transitions are GUARDED in every implementation:
    * 'paid' is terminal; 'paid' may be set from unpaid/pending/failed
-   * AND only while the order is not cancelled (mega-audit M1 — the
+   * AND only while the order is not cancelled (the
    * status condition rides the same UPDATE, never a read-then-write);
    * 'failed' may be set from unpaid/pending only. Return the order, or
    * null when no order references the intent.
@@ -547,13 +547,13 @@ export interface Repository {
    * reservation's status is still `expectedStatus`; null on no match. */
   updateReservationStatus(id: string, expectedStatus: ReservationDTO['status'], status: ReservationDTO['status']): Promise<ReservationDTO | null>;
   /**
-   * Edit a booking's date/time/guests (Phase G — the Apply flow's
+   * Edit a booking's date/time/guests (the Apply flow's
    * save). Only the fields present in the patch move; null when no
    * reservation has the id (a malformed id counts as no match).
    */
   adminUpdateReservation(id: string, patch: { date?: string; time?: string; guests?: number }): Promise<ReservationDTO | null>;
   /**
-   * The signed-in customer's reservations (Phase G): the ones linked
+   * The signed-in customer's reservations: the ones linked
    * to their account PLUS guest bookings whose email matches the
    * account's email (case-insensitive, trimmed — the caller passes
    * the verified account email; matching happens here, server-side,
@@ -567,7 +567,7 @@ export interface Repository {
    */
   listReservationsForUser(userId: string, email: string | null): Promise<{ reservations: ReservationDTO[]; requests: ReservationRequestDTO[] | null }>;
   /**
-   * Create a change request (Phase G). At most one PENDING request
+   * Create a change request. At most one PENDING request
    * per reservation: a second one is the caller's conflict — an
    * ApiError(409), whether the pre-check or the partial unique index
    * (migration 0015) catches it. Resolves null BEFORE 0015 runs (the
@@ -577,7 +577,7 @@ export interface Repository {
   /** One request by id; null when absent (or pre-0015) — never a throw for a malformed id. */
   getReservationRequest(id: string): Promise<ReservationRequestDTO | null>;
   /**
-   * The admin Requests inbox (Phase G): one page of the filtered
+   * The admin Requests inbox: one page of the filtered
    * set, newest first, each request joined with its reservation,
    * plus the exact pending total for the badge. Pre-0015 the page
    * is empty and flagged degraded.
@@ -627,7 +627,7 @@ export interface Repository {
   setUserMfaRequired(userId: string, required: boolean | null): Promise<ProfileDTO | null>;
   insertAuditEvent(event: AuditEventInput): Promise<void>;
   /**
-   * Security & Activity reads (Phase C). With a page: that slice of
+   * Security & Activity reads. With a page: that slice of
    * the filtered set plus its exact total. Without: the complete
    * filtered set (the CSV export). There is deliberately NO update or
    * delete for audit rows anywhere in this interface — the log is

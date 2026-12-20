@@ -28,7 +28,7 @@ export interface AppDeps {
   stripe?: StripeService | null;
   storage?: StorageService | null;
   chat?: ChatService | null;
-  // Supabase Auth Admin API (owner's MFA factor reset, Phase B).
+  // Supabase Auth Admin API (owner's MFA factor reset).
   authAdmin?: AuthAdminService | null;
   // Test-only override for the global limiter budget (same pattern as the
   // chat/orders routers' rateLimitMax). Production always uses 600.
@@ -38,10 +38,10 @@ export interface AppDeps {
   // always uses the router default (60 / 15 min).
   couponRateLimitMax?: number;
   // Test-only override for the chat route's overall upstream deadline
-  // (OPS-M2), so the bound can be pinned without waiting out the real
+  // so the bound can be pinned without waiting out the real
   // 25 s budget. Production always uses CHAT_REQUEST_BUDGET_MS.
   chatDeadlineMs?: number;
-  // Shared rate-limit backend (OPS-M1): the Supabase counter store
+  // Shared rate-limit backend: the Supabase counter store
   // built by the entry points when Supabase is configured. Absent or
   // null → every limiter runs on its per-instance in-memory fallback,
   // which is also the per-request degradation path when the shared

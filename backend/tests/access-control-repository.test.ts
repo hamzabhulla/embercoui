@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-// Phase A — the REAL Supabase repository's access-control surface,
+// The REAL Supabase repository's access-control surface,
 // pinned against the shared PostgREST miniature (./stubSupabase), and
 // above all its PRE-MIGRATION behaviour: until the owner runs migration
 // 0012, the role_permissions table, profiles.permissions column and

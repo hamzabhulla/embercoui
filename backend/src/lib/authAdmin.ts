@@ -1,7 +1,7 @@
 import { createClient } from '@supabase/supabase-js';
 
 /**
- * Supabase Auth Admin API access (Phase B) — the privileged half of
+ * Supabase Auth Admin API access, the privileged half of
  * the MFA system. The backend's service-role client is the only code
  * allowed to touch another account's authenticator factors; the admin
  * router exposes exactly one operation built on it: the OWNER resetting

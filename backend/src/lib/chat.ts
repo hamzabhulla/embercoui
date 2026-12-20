@@ -785,7 +785,7 @@ export function bookingUnavailableNote(): string {
 }
 
 /**
- * The note when the requested slot is FULL (BE-M1 capacity
+ * The note when the requested slot is FULL (capacity
  * enforcement): nothing was created, and the guest is told exactly
  * that — the day and time named from the validated request, in the
  * concierge's register — with the door left open to another time.

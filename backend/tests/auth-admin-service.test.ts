@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-// Phase B — the REAL Supabase Auth Admin service
+// The REAL Supabase Auth Admin service
 // (createSupabaseAuthAdminService → client.auth.admin.mfa) executes
 // in tests against the shared stub, the same seam the repository
 // tests use. The owner's "reset two-factor" endpoint is only as

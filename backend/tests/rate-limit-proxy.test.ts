@@ -4,7 +4,7 @@ import { createApp } from '../src/app';
 import type { ChatService } from '../src/lib/chat';
 import { FakeRepository, fakeVerifyToken, testEnv } from './fakeRepository';
 
-// Production audit Fix 12 — rate limiting must key per visitor behind
+// Rate limiting must key per visitor behind
 // Vercel's edge (TRUST_PROXY), and the global limiter must count requests
 // before their bodies are parsed. Each test builds a fresh app, so every
 // limiter starts from a zero counter (the established limiter-test

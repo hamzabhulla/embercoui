@@ -7,7 +7,7 @@ import type { PublicSettingsDTO } from '../src/repositories/types';
 import { FakeRepository, dateFromToday, fakeVerifyToken, testEnv } from './fakeRepository';
 import { FakeStripeService } from './fakeStripe';
 
-// Mega-audit M2 — stripeConfigured must mean "payments can actually
+// stripeConfigured must mean "payments can actually
 // settle": BOTH the secret key AND the webhook secret. These tests
 // pin the KEY-ONLY deployment (secret key present, webhook secret
 // absent → flag false) across every consumer: a raw Stripe service

@@ -6,7 +6,7 @@ import { FakeRepository, fakeVerifyToken, testEnv } from './fakeRepository';
 import { FakeStripeService } from './fakeStripe';
 import { FakeStorageService } from './fakeStorage';
 
-// Audit Fix 9 — pagination + scale. The admin list endpoints page with
+// Pagination + scale. The admin list endpoints page with
 // limit/offset and report exact totals; unpaged repository calls (what
 // dashboard / finance / CSV export use) return the COMPLETE set, so
 // nothing silently truncates at PostgREST's 1000-row cap anymore.
@@ -153,7 +153,7 @@ describe('reservations paging + deterministic order', () => {
   });
 });
 
-describe('reservations date/status filters (audit-2 fix 3)', () => {
+describe('reservations date/status filters', () => {
   const { repo, app } = setup();
   const DAY = '2026-12-20';
   // 120 newer bookings on OTHER dates — the newest-100 window the old
@@ -336,7 +336,7 @@ describe('aggregation completeness past 1000 rows', () => {
   });
 });
 
-describe('paged admin reviews + global stats (audit-2 fix 6)', () => {
+describe('paged admin reviews + global stats', () => {
   const { repo, app } = setup();
   // On top of the fake's two seeds (rev-1 approved 5★, rev-2 pending 4★):
   // six older reviews, so the full order (created_at desc) is
@@ -404,7 +404,7 @@ describe('paged admin reviews + global stats (audit-2 fix 6)', () => {
   });
 });
 
-describe('paged admin coupons (audit-2 fix 6)', () => {
+describe('paged admin coupons', () => {
   const { app } = setup();
 
   it('pages tile the full set with the exact total', async () => {
@@ -433,12 +433,12 @@ describe('paged admin coupons (audit-2 fix 6)', () => {
   });
 });
 
-describe('paged admin staff (audit-2 fix 6)', () => {
+describe('paged admin staff', () => {
   const { repo, app } = setup();
 
   it('pages tile the full set with the exact total (id breaks the created_at tie)', async () => {
-    // The fake seeds 5 profiles sharing one createdAt (Phase A added
-    // the manager-1 fixture); id asc orders them.
+    // The fake seeds 5 profiles sharing one createdAt, including
+    // the manager-1 fixture; id asc orders them.
     const first = await as(request(app).get('/api/v1/admin/staff?limit=3&offset=0'), ADMIN);
     expect(first.status).toBe(200);
     expect(first.body.total).toBe(5);
@@ -467,7 +467,7 @@ describe('paged admin staff (audit-2 fix 6)', () => {
   });
 });
 
-describe('newsletter "new this week" server count (audit-2 fix 6)', () => {
+describe('newsletter "new this week" server count', () => {
   const { repo, app } = setup();
   for (let i = 0; i < 5; i++) repo.newsletter.add(`week${i}@example.com`);
   // The fake stamps every subscriber 2026-01-01T00:00:00Z, so the

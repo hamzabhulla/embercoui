@@ -66,7 +66,7 @@ export class FakeRepository implements Repository {
   /** audit_events rows, in insert order. */
   auditEvents: (AuditEventInput & { id: string; createdAt: string })[] = [];
   /**
-   * False simulates the PRE-0012 world for the Phase C reads: the
+   * False simulates the PRE-0012 world for the reads: the
    * audit_events table does not exist, so listAuditEvents answers the
    * degraded empty page exactly like the real repository (writes
    * through insertAuditEvent stay accepted-and-dropped either way —
@@ -74,7 +74,7 @@ export class FakeRepository implements Repository {
    */
   auditLogAvailable = true;
   reservations: ReservationDTO[] = [];
-  /** reservation_requests rows (Phase G), in insert order. */
+  /** reservation_requests rows, in insert order. */
   reservationRequests: ReservationRequestDTO[] = [];
   /**
    * False simulates the PRE-0015 world: the reservation_requests
@@ -84,7 +84,7 @@ export class FakeRepository implements Repository {
    */
   reservationRequestsAvailable = true;
   /**
-   * reservation id → fee payment intent id (Phase F). Mirrors the
+   * reservation id → fee payment intent id. Mirrors the
    * reservations.fee_payment_intent_id column, which deliberately
    * does NOT ride on ReservationDTO (the same internal-only treatment
    * as orderIdempotencyKeys below).
@@ -179,7 +179,7 @@ export class FakeRepository implements Repository {
     const reservation = this.reservations.find((r) => this.reservationFeeIntentIds.get(r.id) === paymentIntentId);
     if (!reservation) return null;
     // Same guards as the real repository: 'paid' from pending/failed,
-    // terminal — and never on a cancelled booking (M1 analogue).
+    // terminal, and never on a cancelled booking (same guard).
     if (reservation.status !== 'cancelled' && (reservation.feePaymentStatus === 'pending' || reservation.feePaymentStatus === 'failed')) {
       reservation.feePaymentStatus = 'paid';
     }
@@ -274,7 +274,7 @@ export class FakeRepository implements Repository {
     if (!order) return null;
     // Same guarded transitions as the Supabase repository: 'paid' may be
     // set from unpaid/pending/failed, is terminal once set, and is
-    // never set on a cancelled order (mega-audit M1).
+    // never set on a cancelled order.
     if (order.status !== 'cancelled' && (order.paymentStatus === 'unpaid' || order.paymentStatus === 'pending' || order.paymentStatus === 'failed')) {
       order.paymentStatus = 'paid';
     }
@@ -333,7 +333,7 @@ export class FakeRepository implements Repository {
   async adminListReservations(filter?: ReservationListFilter, page?: PageParams): Promise<ReservationDTO[] | Page<ReservationDTO>> {
     // Filters apply before ordering/paging, exactly like the real
     // repository: `total` is the FILTERED count and pages tile the
-    // filtered set (audit-2 fix 3).
+    // filtered set.
     const filtered = this.reservations.filter((r) =>
       (!filter?.date || r.date === filter.date) && (!filter?.status || r.status === filter.status));
     // Same deterministic order as the real repository: date desc,
@@ -432,7 +432,7 @@ export class FakeRepository implements Repository {
     // Same rounding as the real repository: at the settings currency's
     // own ISO exponent (3dp for KWD/BHD/…), never a hardcoded 2dp — a
     // 2dp round here would hide exactly the storage-precision class of
-    // bug migration 0011 fixes (audit-2 fix 5).
+    // bug migration 0011 fixes.
     const expFactor = 10 ** currencyExponent(settingsCurrency);
     const all = [...this.profiles.values()]
       .filter((p) => p.role === 'customer')
@@ -633,7 +633,7 @@ export const fakeVerifyToken = async (token: string) => {
 // A YYYY-MM-DD date `days` from today (UTC) — for fixtures that must
 // stay in the future (or the past) no matter when the suite runs.
 // Fixed calendar dates rot into the past and silently arm a time bomb
-// in happy-path tests (audit-2 B-M4); a weeks-scale margin like +30
+// in happy-path tests; a weeks-scale margin like +30
 // cannot flake at a midnight boundary.
 export function dateFromToday(days: number): string {
   return new Date(Date.now() + days * 86_400_000).toISOString().slice(0, 10);

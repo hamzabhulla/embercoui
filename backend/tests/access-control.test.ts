@@ -8,7 +8,7 @@ import { FakeRepository, fakeVerifyToken, testEnv } from './fakeRepository';
 import { FakeStripeService } from './fakeStripe';
 import { FakeStorageService } from './fakeStorage';
 
-// Phase A — roles + owner-controlled permissions + audit foundation.
+// Roles + owner-controlled permissions + audit foundation.
 // Route behaviour runs over the fake repository (fresh per describe so
 // permission mutations never leak between groups); the pure resolution
 // rules are pinned directly against lib/permissions; the REAL
@@ -95,7 +95,7 @@ describe('/admin/me', () => {
   });
 });
 
-describe('route matrix — built-in defaults mirror the pre-Phase-A gates', () => {
+describe('route matrix — built-in defaults mirror the old gates', () => {
   const { app } = setup();
 
   it('staff: closed sections 403 on read, coupon reads pass but writes 403', async () => {

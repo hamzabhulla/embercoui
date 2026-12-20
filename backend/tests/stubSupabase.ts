@@ -99,7 +99,7 @@ export interface StubSupabase {
   writeAttempts: Map<string, number>;
   beforeInsert: (table: string, hook: (tables: Map<string, Row[]>, rows: Row[]) => StubError | null) => void;
   seedAuthUsers: (users: { id: string; email?: string }[]) => void;
-  /** MFA factors per auth user, served by auth.admin.mfa (Phase B). */
+  /** MFA factors per auth user, served by auth.admin.mfa. */
   authFactors: Map<string, { id: string; factor_type: string; status: string }[]>;
   seedAuthFactors: (userId: string, factors: { id: string; factor_type: string; status: string }[]) => void;
 }
@@ -273,7 +273,7 @@ export function createStubSupabase(): StubSupabase {
       }
       // Postgres rejects a non-UUID literal compared against a uuid
       // column with 22P02 — BEFORE any row logic. The repository's
-      // malformed-id translation (fix 8) keys on exactly this code;
+      // malformed-id translation keys on exactly this code;
       // without it, the calls below would throw like the old code.
       if (this.eqValues.some((v) => v === 'not-a-uuid')) {
         return { data: null, error: { code: '22P02', message: 'invalid input syntax for type uuid: "not-a-uuid"' }, count: null };

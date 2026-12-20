@@ -8,7 +8,7 @@ import {
 import type { PublicSettingsDTO } from '../src/repositories/types';
 import { FakeRepository, fakeVerifyToken, testEnv } from './fakeRepository';
 
-// ── OPS-M2: the chat request's overall upstream deadline ─────────────
+// ── The chat request's overall upstream deadline ─────────────
 // vercel.json caps the function at 30 s, but grounding fetches plus a
 // 4-model chain of 20 s per-attempt aborts could sum far past it, so
 // the platform killed the function instead of the service answering
@@ -60,7 +60,7 @@ function stubFetch(handler: (model: string) => StubResult) {
 
 afterEach(() => vi.unstubAllGlobals());
 
-describe('Gemini chain — overall deadline (OPS-M2)', () => {
+describe('Gemini chain — overall deadline', () => {
   it('(a) a hanging first model is aborted at the per-attempt bound and the next model answers', async () => {
     const calls = stubFetch((model) =>
       model === GEMINI_MODEL_CHAIN[0] ? { status: 0, hang: true } : { status: 200, text: 'Answered by the fallback.' },
@@ -135,7 +135,7 @@ class RouteFakeChat implements ChatService {
 
 const userMsg = { messages: [{ role: 'user', content: 'What burgers do you have?' }] };
 
-describe('POST /api/v1/chat — grounding deadline (OPS-M2)', () => {
+describe('POST /api/v1/chat — grounding deadline', () => {
   it('(c1) a hanging REQUIRED grounding fetch is bounded: honest 502, model chain never starts', async () => {
     class HangingSettingsRepo extends FakeRepository {
       override async getSettings(): Promise<PublicSettingsDTO> {

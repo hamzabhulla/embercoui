@@ -256,7 +256,7 @@ async function executeChatBooking(
       },
     };
   } catch (err) {
-    // A FULL slot (BE-M1) is not a failure on our side: the guest
+    // A FULL slot is not a failure on our side: the guest
     // hears the true reason — that seating is fully booked, nothing
     // was reserved — and may choose another time. It is told apart
     // from generic creation failures by the shared flow's typed
@@ -290,7 +290,7 @@ export function chatRouter(deps: { repo: Repository | null; chat: ChatService | 
       if (!deps.chat) throw new ApiError(503, 'Ember AI is not available right now.');
       if (!deps.repo) throw notConfigured();
       const repo: Repository = deps.repo;
-      // ONE overall deadline for the request's upstream work (OPS-M2):
+      // ONE overall deadline for the request's upstream work:
       // the function is capped at 30 s (vercel.json maxDuration), so
       // the grounding fetches below and the Gemini chain share a
       // 25 s budget counted from here. Every grounding await races
@@ -381,7 +381,7 @@ export function chatRouter(deps: { repo: Repository | null; chat: ChatService | 
       let bookingNote: string | null = null;
       let booking: ChatBookingOutcome['booking'] = null;
       // Post-answer booking execution is deliberately OUTSIDE the
-      // deadline above (OPS-M2 boundary): the graded defect is the
+      // deadline above: the bug was the
       // grounding + chain, and a creation flow must never be
       // abandoned mid-write (an insert could land while its fee
       // intent is orphaned). Its one unbounded network call — Stripe
@@ -390,7 +390,7 @@ export function chatRouter(deps: { repo: Repository | null; chat: ChatService | 
       // writes the booking form makes under the same platform cap.
       if (bookingExtract.booking) {
         const outcome = await executeChatBooking(
-          // Same M2 coherence as the form route: a raw service whose
+          // Same rule as the form route: a raw service whose
           // provider cannot settle (key-only) mints no fee intent —
           // the booking follows the corrected configured flag.
           { repo: deps.repo, stripe: (deps.stripeConfigured ?? false) ? (deps.stripe ?? null) : null },

@@ -1,7 +1,7 @@
 import request from 'supertest';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-// Phase F — reservation fee control. Route behaviour runs against
+// Reservation fee control. Route behaviour runs against
 // the FakeRepository + FakeStripeService; the repository pins run
 // against the REAL Supabase repository over the shared PostgREST
 // miniature (the same vi.mock seam as supabase-repository-writes) so
@@ -230,7 +230,7 @@ describe('booking WITH an effective fee', () => {
     expect(repo.reservations).toHaveLength(1);
     expect(repo.reservations[0].feePaymentStatus).toBe('failed');
   });
-  it('a compensation that ALSO fails is logged — and the original error still answers (final deep audit L3)', async () => {
+  it('a compensation that ALSO fails is logged — and the original error still answers', async () => {
     class BrokenFeeStripe extends FakeStripeService {
       override async createReservationFeePaymentIntent(): Promise<never> {
         throw new Error('stripe is down');
@@ -298,7 +298,7 @@ describe('fee webhook routing + capacity', () => {
     expect((await feeWebhook(app, 'payment_intent.succeeded', pi)).status).toBe(200);
     expect(dto().feePaymentStatus).toBe('paid');
   });
-  it('succeeded for a CANCELLED reservation: the fee is never marked paid, exactly one marker is recorded, still 200 (M1 analogue)', async () => {
+  it('succeeded for a CANCELLED reservation: the fee is never marked paid, exactly one marker is recorded, still 200 (same guard)', async () => {
     const { repo, app } = buildApp();
     setFee(repo, { reservationFeeEnabled: true, reservationFeeAmount: 5 });
     const body = await bookWithFee(app);
@@ -545,7 +545,7 @@ describe('repository — reservation fee rows + transitions (0014)', () => {
     expect((await realRepo.markReservationFeeFailedByPaymentIntent('pi_fee_2'))?.feePaymentStatus).toBe('paid');
     expect(await realRepo.markReservationFeePaidByPaymentIntent('pi_unknown')).toBeNull();
   });
-  it('guarded paid transition refuses a CANCELLED booking; a live booking still recovers failed → paid (M1 analogue)', async () => {
+  it('guarded paid transition refuses a CANCELLED booking; a live booking still recovers failed → paid (same guard)', async () => {
     stub.seed('reservations', [stubReservationRow({ status: 'cancelled', fee_amount: 5, fee_currency: 'USD', fee_payment_status: 'pending', fee_payment_intent_id: 'pi_fee_cancelled' })]);
     const blocked = await realRepo.markReservationFeePaidByPaymentIntent('pi_fee_cancelled');
     expect(blocked?.status).toBe('cancelled');

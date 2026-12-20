@@ -27,7 +27,7 @@ const profilePatchSchema = z.object({
 
 const favoriteSchema = z.object({ menuItemId: z.number().int('Invalid menu item') });
 
-// ── Reservation change requests (Phase G, migration 0015) ────────────
+// ── Reservation change requests (migration 0015) ────────────
 // The proposal fields carry the SAME rules as the public reservation
 // form (backend/src/routes/forms.ts), each made optional: a real
 // calendar date that is not in the past, a valid time of day, guests
@@ -79,7 +79,7 @@ const reservationChangeSchema = z
   });
 
 /**
- * The Phase G visibility rule, enforced here on the server for every
+ * The visibility rule, enforced here on the server for every
  * account reservations read/write: a booking is the caller's when it
  * is LINKED to their account, or when it is a guest booking whose
  * email matches the account's email (trimmed, case-insensitive —
@@ -170,8 +170,8 @@ export function accountRouter(deps: { repo: Repository | null; verifyToken: Toke
         // honestly instead of pretending it was taken.
         throw new ApiError(503, 'Change requests are not available online yet — please call us and we will gladly arrange it');
       }
-      // Change History (Phase C): the customer's own step is logged
-      // like every other. Per the audit posture the message BODY is
+      // Change History: the customer's own step is logged
+      // like every other. The message body is
       // never logged — only that a note was attached; the proposal
       // values themselves are booking data, not secrets, and land as
       // from → to against the booking they refer to.
@@ -194,7 +194,7 @@ export function accountRouter(deps: { repo: Repository | null; verifyToken: Toke
 
   router.get('/favorites', async (req: AuthedRequest, res, next) => {
     try {
-      // One batched lookup for the whole list (audit-2 fix 8) — the
+      // One batched lookup for the whole list, the
       // per-id loop was an unbounded sequential N+1. The repository
       // preserves the favorites order and skips missing/unavailable
       // dishes, exactly as the loop did.

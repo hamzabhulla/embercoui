@@ -6,7 +6,7 @@ import { FakeRepository, fakeVerifyToken, testEnv } from './fakeRepository';
 import { FakeStripeService } from './fakeStripe';
 import { FakeStorageService } from './fakeStorage';
 
-// Audit Fix 16 — finance byDay continuity. The daily series must be a
+// Finance byDay continuity. The daily series must be a
 // continuous calendar window (30 days ending at the most recent paid
 // order's day) with zero-filled gaps, not just the days that had sales.
 

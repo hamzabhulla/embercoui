@@ -15,7 +15,7 @@ const pngBuffer = (extra = 16) => Buffer.concat([Buffer.from(PNG_HEAD), Buffer.a
 const JPEG_BUFFER = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(16, 3)]);
 const WEBP_BUFFER = Buffer.concat([Buffer.from('RIFF', 'ascii'), Buffer.alloc(4, 0), Buffer.from('WEBP', 'ascii'), Buffer.alloc(8, 3)]);
 
-describe('settings integrity (audit fix 11)', () => {
+describe('settings integrity', () => {
   it('reads fall back to defaults while the settings row is missing', async () => {
     const repo = new FakeRepository();
     repo.settings = null; // seed never ran / row deleted
@@ -220,7 +220,7 @@ describe('isMissingSiteLocationsError (migration 0010 degradation)', () => {
   });
 });
 
-describe('image content sniffing (audit fix 11)', () => {
+describe('image content sniffing', () => {
   const upload = (app: ReturnType<typeof buildApp>, filename: string, contentType: string, data: Buffer) =>
     as(request(app).post('/api/v1/admin/menu/upload').send({ filename, contentType, dataBase64: data.toString('base64') }), 'token-admin');
 
@@ -250,7 +250,7 @@ describe('image content sniffing (audit fix 11)', () => {
   });
 });
 
-describe('upload body limit (audit fix 11)', () => {
+describe('upload body limit', () => {
   it('a body above the 4.4 MB parser limit gets the API 413; a near-limit legitimate body passes', async () => {
     const app = buildApp();
     const over = await as(request(app).post('/api/v1/admin/menu/upload').send({ filename: 'x.png', contentType: 'image/png', dataBase64: 'A'.repeat(4_500_000) }), 'token-admin');
@@ -266,7 +266,7 @@ describe('upload body limit (audit fix 11)', () => {
   });
 });
 
-describe('assertImageUpload storage-level rules (audit fix 11)', () => {
+describe('assertImageUpload storage-level rules', () => {
   it('keeps the 5 MB cap (the HTTP route caps bodies lower; direct calls still enforce it)', () => {
     const big = Buffer.alloc(5 * 1024 * 1024 + 1, 3);
     Buffer.from(PNG_HEAD).copy(big);

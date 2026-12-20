@@ -2,8 +2,7 @@ import type { AalLevel } from './auth';
 import type { ProfileDTO } from '../repositories/types';
 
 /**
- * Owner-controlled two-factor requirement (Phase B of the access
- * system; migration 0013).
+ * Owner-controlled two-factor requirement (migration 0013).
  *
  * Two-factor authentication itself is Supabase Auth's TOTP MFA — this
  * module only decides WHO must complete it. A person's requirement is
@@ -20,7 +19,7 @@ import type { ProfileDTO } from '../repositories/types';
  *                  with select('*'), so a missing column is simply a
  *                  missing key). In that world enforcement is OFF
  *                  entirely: the panel behaves exactly as it did
- *                  before Phase B, and nobody can be locked out by a
+ *                  before, and nobody can be locked out by a
  *                  migration that has not run yet.
  *
  * Enforcement is per request, server-side: an admin API caller whose

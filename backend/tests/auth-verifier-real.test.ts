@@ -1,7 +1,7 @@
 import request from 'supertest';
 import { describe, expect, it, vi } from 'vitest';
 
-// Audit-2 Fix 10 (H-5) — the REAL Supabase token verifier
+// The REAL Supabase token verifier
 // (createSupabaseTokenVerifier → client.auth.getUser) executes in
 // tests. Every other suite injects fakeVerifyToken, so the production
 // classification — invalid/expired → null (401), Auth-server outage
@@ -36,7 +36,7 @@ import { createApp } from '../src/app';
 import { createSupabaseTokenVerifier } from '../src/lib/auth';
 import { FakeRepository, testEnv } from './fakeRepository';
 
-// JWT-shaped tokens for the aal pins (Phase B): the stubbed Auth API
+// JWT-shaped tokens for the aal pins: the stubbed Auth API
 // "verifies" them by returning the user, exactly as the real API does
 // for a well-signed token — the aal the verifier reports must then
 // come from the token's OWN claims, decoded only after that verdict.

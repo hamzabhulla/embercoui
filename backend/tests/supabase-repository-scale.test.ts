@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-// Audit-2 Fix 4 — scale integrity, pinned against the REAL Supabase
+// Scale integrity, pinned against the REAL Supabase
 // repository (the rest of the suite runs on the in-memory fake, which
 // has no response cap and no scan-order instability, so it cannot
 // express these defects). The Supabase client is stubbed with a
@@ -50,7 +50,7 @@ function orderRow(id: string, patch: Row = {}): Row {
 
 beforeEach(() => stub.reset());
 
-describe('attachItems completeness (H-4)', () => {
+describe('attachItems completeness', () => {
   it('attaches EVERY item when one page of orders holds more than 1000 item rows', async () => {
     const orders: Row[] = [];
     const items: Row[] = [];
@@ -79,7 +79,7 @@ describe('attachItems completeness (H-4)', () => {
   });
 });
 
-describe('unpaged list methods return the complete set past the 1000-row cap (C-M3)', () => {
+describe('unpaged list methods return the complete set past the 1000-row cap', () => {
   it('listApprovedReviews returns every approved review, newest first', async () => {
     const reviews: Row[] = [];
     for (let i = 1; i <= 1200; i++) {
@@ -141,7 +141,7 @@ describe('unpaged list methods return the complete set past the 1000-row cap (C-
   });
 });
 
-describe('deterministic ordering for paged scans (B-M3)', () => {
+describe('deterministic ordering for paged scans', () => {
   it('a paged orders list tiles exactly when every order shares one timestamp', async () => {
     const orders: Row[] = [];
     for (let i = 1; i <= 25; i++) orders.push(orderRow(`ord-${pad(i)}`, { created_at: ts(7), updated_at: ts(7) }));
@@ -216,7 +216,7 @@ describe('fake repository mirrors the paged contracts', () => {
   });
 });
 
-// ─── Fix 8 (audit-2): conditional writes, malformed ids, webhook
+// ─── conditional writes, malformed ids, webhook
 // lookups, settings hygiene, batched reads — against the REAL
 // repository over the stubbed client. The stub gained update/delete/
 // neq support and answers 22P02 for the sentinel id 'not-a-uuid',
@@ -237,7 +237,7 @@ function menuRow(id: number, patch: Row = {}): Row {
   };
 }
 
-describe('conditional status transitions (fix 8, B-M1)', () => {
+describe('conditional status transitions', () => {
   it('an order status write applies only from the expected status', async () => {
     stub.seed('orders', [orderRow('ord-cond', { status: 'pending', payment_status: 'unpaid' })]);
     stub.seed('order_items', []);
@@ -266,7 +266,7 @@ describe('conditional status transitions (fix 8, B-M1)', () => {
   });
 });
 
-describe('webhook intent lookups survive duplicate rows (fix 8, D-L7)', () => {
+describe('webhook intent lookups survive duplicate rows', () => {
   it('marks the FIRST matching order paid and leaves the duplicate untouched', async () => {
     stub.seed('orders', [
       orderRow('ord-newer', { payment_intent_id: 'pi_dup', payment_status: 'pending', created_at: ts(50) }),
@@ -292,7 +292,7 @@ describe('webhook intent lookups survive duplicate rows (fix 8, D-L7)', () => {
   });
 });
 
-describe('malformed ids resolve to not-found, never throw (fix 8, B-M2)', () => {
+describe('malformed ids resolve to not-found, never throw', () => {
   it('translates 22P02 to null/false on every by-uuid-id method', async () => {
     stub.seed('orders', []);
     stub.seed('reservations', []);
@@ -313,7 +313,7 @@ describe('malformed ids resolve to not-found, never throw (fix 8, B-M2)', () => 
   });
 });
 
-describe('settings hygiene (fix 8)', () => {
+describe('settings hygiene', () => {
   it('getSettings never hands out the shared defaults object', async () => {
     stub.seed('restaurant_settings', []);
     const first = await repo.getSettings();
@@ -349,7 +349,7 @@ describe('settings hygiene (fix 8)', () => {
   });
 });
 
-describe('idempotency lookup + batched menu reads (fix 8)', () => {
+describe('idempotency lookup + batched menu reads', () => {
   it('getOrderByIdempotencyKey returns the stored order with items, or null', async () => {
     stub.seed('orders', [orderRow('ord-keyed', { idempotency_key: 'checkout-key-1' })]);
     stub.seed('order_items', [
